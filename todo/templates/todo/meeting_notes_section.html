@@ -1,0 +1,485 @@
+<!-- Meeting Notes List Template -->
+<div id="meeting-notes-section" class="meeting-notes-container mt-5">
+    <div class="meeting-notes-header mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="mb-0">
+                    <i class="bi bi-journal-text"></i> Meeting Notes
+                </h2>
+                <p class="text-muted mb-0">Organize and manage your meeting notes with tags and priorities</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <button class="btn btn-primary" id="add-meeting-note-btn">
+                    <i class="bi bi-plus-lg"></i> New Meeting Note
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="meeting-notes-filters bg-light p-3 rounded mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-auto flex-grow-1" style="min-width: 200px;">
+                <label class="form-label fw-6 mb-2 d-block">Search</label>
+                <input type="text" class="form-control" id="meeting-notes-search" placeholder="Search notes...">
+            </div>
+            <div class="col-auto">
+                <label class="form-label fw-6 mb-2 d-block">Status</label>
+                <select class="form-select" id="meeting-status-filter" style="min-width: 140px;">
+                    <option value="">All Status</option>
+                    <option value="draft">Draft</option>
+                    <option value="completed">Completed</option>
+                    <option value="archived">Archived</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <label class="form-label fw-6 mb-2 d-block">Priority</label>
+                <select class="form-select" id="meeting-priority-filter" style="min-width: 140px;">
+                    <option value="">All Priorities</option>
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                    <option value="critical">Critical</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <label class="form-label fw-6 mb-2 d-block">Tags</label>
+                <select class="form-select" id="meeting-tags-filter" multiple
+                    style="min-width: 140px; max-height: 38px; overflow-y: auto;">
+                    <!-- Dynamically populated -->
+                </select>
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-outline-secondary" id="reset-filters-btn"
+                    style="padding: 0.375rem 0.75rem; font-size: 0.875rem;">
+                    <i class="bi bi-arrow-clockwise"></i> Reset
+                </button>
+            </div>
+        </div>
+        <small class="text-muted d-block mt-2">Hold Ctrl/Cmd to select multiple tags</small>
+    </div>
+
+    <!-- View Toggle -->
+    <div class="view-toggle mb-3">
+        <button class="btn btn-sm btn-outline-secondary active" data-view="list">
+            <i class="bi bi-list-ul"></i> List View
+        </button>
+        <button class="btn btn-sm btn-outline-secondary" data-view="grid">
+            <i class="bi bi-grid-3x3-gap"></i> Grid View
+        </button>
+        <button class="btn btn-sm btn-outline-secondary" data-view="timeline">
+            <i class="bi bi-calendar-event"></i> Timeline
+        </button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="meeting-notes-loading" class="text-center py-5" style="display: none;">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-2 text-muted">Loading meeting notes...</p>
+    </div>
+
+    <!-- Meeting Notes List Container -->
+    <div id="meeting-notes-list" class="meeting-notes-list">
+        <!-- Dynamically populated with meeting notes -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="meeting-notes-empty" class="empty-state text-center py-5" style="display: none;">
+        <i class="bi bi-journal" style="font-size: 3rem; color: #ccc;"></i>
+        <h5 class="mt-3 text-muted">No Meeting Notes Found</h5>
+        <p class="text-muted">Create your meeting note to get started</p>
+        {% comment %} <button class="btn btn-primary mt-1" id="empty-state-add-btn">
+            <i class="bi bi-plus-lg"></i> Create Note
+        </button> {% endcomment %}
+        {% comment %} <button class="btn btn-primary" id="empty-state-add-btn">
+            <i class="bi bi-plus-lg"></i> New Meeting Note
+        </button> {% endcomment %}
+    </div>
+</div>
+
+<!-- Meeting Notes Modal -->
+<div id="meetingNoteModal" class="modal fade" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title" id="meetingNoteModalTitle">New Meeting Note</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="meeting-note-form">
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-6">Meeting Title</label>
+                            <input type="text" class="form-control" id="meeting-title"
+                                placeholder="e.g., Q4 Planning Meeting" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-6">Priority</label>
+                            <select class="form-select" id="meeting-priority">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                                <option value="critical">Critical</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-6">Meeting Date</label>
+                            <input type="date" class="form-control" id="meeting-date" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-6">Meeting Time</label>
+                            <input type="time" class="form-control" id="meeting-time">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-6">Location</label>
+                            <input type="text" class="form-control" id="meeting-location"
+                                placeholder="e.g., Conference Room A">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-6">Attendees</label>
+                        <textarea class="form-control" id="meeting-attendees" rows="2"
+                            placeholder="Name1, Name2, Name3"></textarea>
+                        <small class="text-muted">Separate names with commas</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-6">Tags</label>
+                        <div id="meeting-tags-container" class="meeting-tags-input">
+                            <!-- Tags will be dynamically populated -->
+                        </div>
+                    </div>
+
+                    <ul class="nav nav-tabs mb-3" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="agenda-tab" data-bs-toggle="tab"
+                                data-bs-target="#agendaContent" type="button">
+                                <i class="bi bi-list-check"></i> Agenda
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="notes-tab" data-bs-toggle="tab" data-bs-target="#notesContent"
+                                type="button">
+                                <i class="bi bi-file-text"></i> Notes
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="action-items-tab" data-bs-toggle="tab"
+                                data-bs-target="#actionItemsContent" type="button">
+                                <i class="bi bi-check2-square"></i> Action Items
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="decisions-tab" data-bs-toggle="tab"
+                                data-bs-target="#decisionsContent" type="button">
+                                <i class="bi bi-hand-thumbs-up"></i> Decisions
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content mb-3">
+                        <div class="tab-pane fade show active" id="agendaContent">
+                            <textarea class="form-control" id="meeting-agenda" rows="4"
+                                placeholder="Enter meeting agenda points..."></textarea>
+                        </div>
+                        <div class="tab-pane fade" id="notesContent">
+                            <textarea class="form-control ckeditor" id="meeting-content"
+                                data-config="meeting_notes"></textarea>
+                        </div>
+                        <div class="tab-pane fade" id="actionItemsContent">
+                            <textarea class="form-control" id="meeting-action-items" rows="4"
+                                placeholder="Action item per line&#10;- Item 1&#10;- Item 2"></textarea>
+                        </div>
+                        <div class="tab-pane fade" id="decisionsContent">
+                            <textarea class="form-control" id="meeting-decisions" rows="4"
+                                placeholder="Key decisions made..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="meeting-confidential">
+                        <label class="form-check-label" for="meeting-confidential">
+                            <i class="bi bi-shield-lock"></i> Mark as Confidential
+                        </label>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="meeting-allow-share" checked>
+                        <label class="form-check-label" for="meeting-allow-share">
+                            Allow sharing
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="save-meeting-note-btn">
+                    <i class="bi bi-check-lg"></i> Save Note
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Meeting Note Detail Modal -->
+<div id="meetingNoteDetailModal" class="modal fade" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title" id="detailNoteTitle"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="meeting-note-detail">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-outline-success" id="share-note-btn" title="Share this note">
+                    <i class="bi bi-share"></i> Share
+                </button>
+                <button type="button" class="btn btn-outline-secondary" id="edit-note-btn">
+                    <i class="bi bi-pencil"></i> Edit
+                </button>
+                <button type="button" class="btn btn-outline-danger" id="delete-note-btn">
+                    <i class="bi bi-trash"></i> Delete
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Share Note Modal -->
+<div id="shareNoteModal" class="modal fade" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Share Meeting Note</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Anyone with this link can view this meeting note.</p>
+                <div class="input-group mb-3">
+                    <input type="text" class="form-control" id="share-link-input" readonly>
+                    <button class="btn btn-outline-secondary" type="button" id="copy-link-btn">
+                        <i class="bi bi-clipboard"></i> Copy
+                    </button>
+                </div>
+                <div id="share-error-msg" class="text-danger small" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Share functionality is now handled by meeting_notes.js class
+</script>
+
+<style>
+    .meeting-notes-container {
+        background-color: #f8f9fa;
+        padding: 2rem;
+        border-radius: 8px;
+    }
+
+    .meeting-notes-header h2 {
+        color: #2c3e50;
+        font-weight: 600;
+    }
+
+    .meeting-note-card {
+        background: white;
+        border-left: 4px solid #4ECDC4;
+        margin-bottom: 1rem;
+        padding: 1.5rem;
+        border-radius: 6px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+    }
+
+    .meeting-note-card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .meeting-note-card.priority-critical {
+        border-left-color: #e74c3c;
+    }
+
+    .meeting-note-card.priority-high {
+        border-left-color: #f39c12;
+    }
+
+    .meeting-note-card.priority-medium {
+        border-left-color: #3498db;
+    }
+
+    .meeting-note-card.priority-low {
+        border-left-color: #95a5a6;
+    }
+
+    .meeting-tags-input {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .meeting-tag-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        background-color: #e8f4f8;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 1px solid transparent;
+    }
+
+    .meeting-tag-chip:hover {
+        border-color: #4ECDC4;
+    }
+
+    .meeting-tag-chip.selected {
+        background-color: #4ECDC4;
+        color: white;
+    }
+
+    .meeting-notes-filters {
+        border-left: 4px solid #4ECDC4;
+    }
+
+    .meeting-notes-filters .form-label {
+        font-weight: 600;
+        font-size: 0.875rem;
+        color: #495057;
+    }
+
+    .meeting-notes-filters .form-control,
+    .meeting-notes-filters .form-select {
+        border-radius: 4px;
+        border: 1px solid #dee2e6;
+        font-size: 0.875rem;
+    }
+
+    .meeting-notes-filters .form-control:focus,
+    .meeting-notes-filters .form-select:focus {
+        border-color: #4ECDC4;
+        box-shadow: 0 0 0 0.2rem rgba(78, 205, 196, 0.25);
+    }
+
+    .meeting-notes-filters .btn {
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .empty-state {
+        background: white;
+        padding: 3rem 2rem;
+        border-radius: 8px;
+    }
+
+    .fw-6 {
+        font-weight: 600;
+    }
+
+    /* ========== DARK MODE STYLES ========== */
+    [data-theme="dark"] .meeting-notes-container {
+        background-color: var(--dark-bg-card) !important;
+    }
+
+    [data-theme="dark"] .meeting-notes-header h2 {
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .meeting-notes-header .text-muted {
+        color: var(--dark-text-secondary) !important;
+    }
+
+    [data-theme="dark"] .meeting-note-card {
+        background: var(--dark-bg-tertiary) !important;
+        box-shadow: 0 2px 4px var(--dark-shadow);
+    }
+
+    [data-theme="dark"] .meeting-note-card:hover {
+        box-shadow: 0 4px 12px var(--dark-shadow);
+    }
+
+    [data-theme="dark"] .meeting-notes-filters {
+        background: var(--dark-bg-tertiary) !important;
+        border-left-color: var(--dark-accent-primary);
+    }
+
+    [data-theme="dark"] .meeting-notes-filters .form-label {
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .meeting-notes-filters .form-control,
+    [data-theme="dark"] .meeting-notes-filters .form-select {
+        background: var(--dark-bg-card);
+        border-color: var(--dark-border);
+        color: var(--dark-text-primary);
+        color-scheme: dark;
+    }
+
+    [data-theme="dark"] .meeting-notes-filters .form-control:focus,
+    [data-theme="dark"] .meeting-notes-filters .form-select:focus {
+        border-color: var(--dark-accent-primary);
+        box-shadow: 0 0 0 0.2rem rgba(255, 152, 0, 0.25);
+    }
+
+    [data-theme="dark"] .meeting-tag-chip {
+        background-color: var(--dark-bg-card);
+        color: var(--dark-text-primary);
+        border-color: var(--dark-border);
+    }
+
+    [data-theme="dark"] .meeting-tag-chip:hover {
+        border-color: var(--dark-accent-primary);
+    }
+
+    [data-theme="dark"] .meeting-tag-chip.selected {
+        background-color: var(--dark-accent-primary);
+        color: #000;
+    }
+
+    [data-theme="dark"] .empty-state {
+        background: var(--dark-bg-tertiary) !important;
+    }
+
+    [data-theme="dark"] .empty-state h5,
+    [data-theme="dark"] .empty-state p {
+        color: var(--dark-text-secondary) !important;
+    }
+
+    [data-theme="dark"] .empty-state i {
+        color: var(--dark-border) !important;
+    }
+
+    [data-theme="dark"] .view-toggle .btn {
+        background: var(--dark-bg-card);
+        border-color: var(--dark-border);
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .view-toggle .btn:hover {
+        background: var(--dark-bg-tertiary);
+        border-color: var(--dark-accent-primary);
+        color: var(--dark-accent-primary);
+    }
+
+    [data-theme="dark"] .view-toggle .btn.active {
+        background: var(--dark-accent-primary);
+        border-color: var(--dark-accent-primary);
+        color: #000;
+    }
+</style>

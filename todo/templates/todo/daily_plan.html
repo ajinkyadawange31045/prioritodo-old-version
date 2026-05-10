@@ -1,0 +1,533 @@
+{% extends 'todo/base.html' %}
+{% load static %}
+
+{% block title %}Daily Plan - PrioriTodo{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+        <div class="daily-plan-header mb-4 d-flex justify-content-between align-items-center">
+            <h2 class="fw-bold mb-0">Daily Plan</h2>
+            <div class="d-flex align-items-center gap-3">
+                <span id="saveStatus" class="text-muted small fade-in" style="opacity: 0;">All changes saved <i
+                        class="bi bi-check2"></i></span>
+                <button id="saveBtn" class="btn btn-primary d-none">
+                    <i class="bi bi-save"></i> Save
+                </button>
+            </div>
+        </div>
+
+        <div class="plan-card shadow-sm">
+            <div class="plan-list" id="planList">
+                <!-- Plans will be loaded here -->
+                <div class="text-center py-5 text-muted">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="add-plan-container mt-3">
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-0 ps-3">
+                        <i class="bi bi-plus-lg text-muted"></i>
+                    </span>
+                    <input type="text" id="newPlanInput" class="form-control border-0 bg-transparent shadow-none"
+                        placeholder="Add new item..." autocomplete="off">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Minimalistic & Clean Styles */
+    .daily-plan-header h2 {
+        font-size: 1.75rem;
+        letter-spacing: -0.5px;
+    }
+
+    .plan-card {
+        background: white;
+        border-radius: 20px;
+        padding: 20px;
+        transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .plan-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        border-radius: 12px;
+        background: transparent;
+        transition: all 0.2s ease;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .plan-item:last-child {
+        border-bottom: none;
+    }
+
+    .plan-item:hover {
+        background: rgba(0, 0, 0, 0.02);
+    }
+
+    .plan-checkbox {
+        width: 22px;
+        height: 22px;
+        cursor: pointer;
+        border-radius: 6px;
+        border: 2px solid #ddd;
+        appearance: none;
+        -webkit-appearance: none;
+        position: relative;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .plan-checkbox:checked {
+        background-color: var(--color-iu-accent, #D46B60);
+        border-color: var(--color-iu-accent, #D46B60);
+    }
+
+    .plan-checkbox:checked::after {
+        content: '\F26E';
+        /* bi-check */
+        font-family: 'bootstrap-icons';
+        color: white;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 16px;
+    }
+
+    .plan-content {
+        flex: 1;
+        font-size: 1rem;
+        color: #333;
+        outline: none;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        padding: 2px 6px;
+        transition: all 0.2s ease;
+    }
+
+    .plan-content:focus {
+        border-color: var(--color-iu-accent, #D46B60);
+        background: rgba(255, 255, 255, 0.5);
+    }
+
+    .plan-item.completed .plan-content {
+        text-decoration: line-through;
+        opacity: 0.6;
+        color: #999;
+    }
+
+    .plan-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+
+    .plan-item:hover .plan-actions {
+        opacity: 1;
+    }
+
+    .btn-icon {
+        background: none;
+        border: none;
+        color: #aaa;
+        padding: 4px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-icon:hover {
+        color: #333;
+        background: rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-icon.delete:hover {
+        color: #dc3545;
+        background: rgba(220, 53, 69, 0.1);
+    }
+
+    .add-plan-container {
+        border-top: 2px dashed rgba(0, 0, 0, 0.1);
+        padding-top: 10px;
+    }
+
+    .add-plan-container .input-group-text {
+        color: #aaa;
+    }
+
+    #newPlanInput::placeholder {
+        color: #aaa;
+    }
+
+    /* Dark Mode Support */
+    [data-theme="dark"] .plan-card {
+        background: var(--dark-bg-secondary, #1a1a1a);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    [data-theme="dark"] .plan-item {
+        border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+
+    [data-theme="dark"] .plan-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    [data-theme="dark"] .plan-content {
+        color: var(--dark-text-primary, #e0e0e0);
+    }
+
+    [data-theme="dark"] .plan-item.completed .plan-content {
+        color: #666;
+    }
+
+    [data-theme="dark"] .btn-icon {
+        color: #666;
+    }
+
+    [data-theme="dark"] .btn-icon:hover {
+        color: #eee;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    [data-theme="dark"] .add-plan-container {
+        border-top-color: rgba(255, 255, 255, 0.1);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const planList = document.getElementById('planList');
+        const newPlanInput = document.getElementById('newPlanInput');
+        const saveStatus = document.getElementById('saveStatus');
+        let plans = [];
+        let isSaving = false;
+        let saveTimeout;
+
+        // Fetch Plans via API
+        fetchPlans();
+
+        function fetchPlans() {
+            fetch('/api/daily-plans/')
+                .then(response => {
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    return response.json();
+                })
+                .then(data => {
+                    plans = data.sort((a, b) => {
+                        // Sort: Incomplete first, then by Order
+                        if (a.is_completed === b.is_completed) {
+                            return a.order - b.order;
+                        }
+                        return a.is_completed ? 1 : -1;
+                    });
+                    renderPlans();
+                })
+                .catch(error => {
+                    console.error('Error fetching plans:', error);
+                    planList.innerHTML = `<div class="text-center py-5 text-danger"><p>Error loading plans. Please refresh.</p></div>`;
+                });
+        }
+
+        function renderPlans() {
+            planList.innerHTML = '';
+
+            // Separate active and completed
+            const activePlans = plans.filter(p => !p.is_completed).sort((a, b) => a.order - b.order);
+            const completedPlans = plans.filter(p => p.is_completed).sort((a, b) => b.updated_at - a.updated_at); // Recent completed first
+
+            // Render Active
+            activePlans.forEach((plan, index) => {
+                planList.appendChild(createPlanElement(plan, index, false));
+            });
+
+            // Render Completed
+            completedPlans.forEach((plan, index) => {
+                planList.appendChild(createPlanElement(plan, index, true));
+            });
+
+            if (plans.length === 0) {
+                planList.innerHTML = `
+                    <div class="text-center py-5 text-muted empty-state">
+                        <i class="bi bi-journal-plus display-4 mb-3 d-block opacity-50"></i>
+                        <p>No plans for today yet.<br>Start by adding one below!</p>
+                    </div>
+                `;
+            }
+        }
+
+        function createPlanElement(plan, index, isCompleted) {
+            const div = document.createElement('div');
+            div.className = `plan-item ${isCompleted ? 'completed' : ''}`;
+            div.dataset.id = plan.id;
+
+            div.innerHTML = `
+                <input type="checkbox" class="plan-checkbox" ${isCompleted ? 'checked' : ''}>
+                <div class="plan-content" contenteditable="true" spellcheck="false">${plan.content}</div>
+                <div class="plan-actions">
+                    ${!isCompleted ? `
+                        <button class="btn-icon move-up" title="Move Up"><i class="bi bi-chevron-up"></i></button>
+                        <button class="btn-icon move-down" title="Move Down"><i class="bi bi-chevron-down"></i></button>
+                    ` : ''}
+                    <button class="btn-icon delete" title="Delete"><i class="bi bi-trash"></i></button>
+                </div>
+            `;
+
+            // Event Listeners
+            const checkbox = div.querySelector('.plan-checkbox');
+            const content = div.querySelector('.plan-content');
+            const deleteBtn = div.querySelector('.delete');
+            const moveUpBtn = div.querySelector('.move-up');
+            const moveDownBtn = div.querySelector('.move-down');
+
+            checkbox.addEventListener('change', () => toggleComplete(plan.id, checkbox.checked));
+
+            content.addEventListener('input', () => {
+                plan.content = content.innerText;
+                triggerAutoSave(plan.id, { content: plan.content });
+            });
+
+            deleteBtn.addEventListener('click', () => deletePlan(plan.id));
+
+            if (moveUpBtn) moveUpBtn.addEventListener('click', () => movingItem(plan.id, 'up'));
+            if (moveDownBtn) moveDownBtn.addEventListener('click', () => movingItem(plan.id, 'down'));
+
+            return div;
+        }
+
+        // Add New Plan
+        newPlanInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && this.value.trim() !== '') {
+                createPlan(this.value.trim());
+                this.value = '';
+            }
+        });
+
+        function createPlan(content) {
+            // Optimistic Update
+            const tempId = 'temp-' + Date.now();
+            const newOrder = plans.filter(p => !p.is_completed).length; // Add to end of active list
+            const newPlan = {
+                id: tempId,
+                content: content,
+                is_completed: false,
+                order: newOrder,
+                created_at: new Date().toISOString()
+            };
+
+            plans.push(newPlan); // Add directly
+            renderPlans(); // Re-render immediately
+
+            // API Call
+            fetch('/api/daily-plans/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ content: content, order: newOrder })
+            })
+                .then(res => {
+                    if (!res.ok) throw new Error('Failed to create plan');
+                    return res.json();
+                })
+                .then(savedPlan => {
+                    // Replace temp ID with real ID
+                    const idx = plans.findIndex(p => p.id === tempId);
+                    if (idx !== -1) plans[idx] = savedPlan;
+                    renderPlans(); // Re-render to update ID attributes
+                    showSaved();
+                })
+                .catch(error => {
+                    console.error('Error creating plan:', error);
+                    alert('Failed to save plan. Please try again.');
+                    // Remove the optimistic plan
+                    plans = plans.filter(p => p.id !== tempId);
+                    renderPlans();
+                });
+        }
+
+        function toggleComplete(id, isCompleted) {
+            const plan = plans.find(p => p.id === id);
+            if (!plan) return;
+
+            plan.is_completed = isCompleted;
+
+            // If checking (completing), move to bottom implicitly by sort logic
+            // If unchecking, need to decide order. For now, put at end of active list.
+            if (!isCompleted) {
+                const maxOrder = Math.max(...plans.filter(p => !p.is_completed).map(p => p.order), -1);
+                plan.order = maxOrder + 1;
+            }
+
+            renderPlans();
+
+            // API Call
+            updatePlan(id, { is_completed: isCompleted, order: plan.order });
+        }
+
+        function updatePlan(id, data) {
+            showSaving();
+            fetch(`/api/daily-plans/${id}/`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify(data)
+            })
+                .then(res => {
+                    if (!res.ok) throw new Error('Failed to update plan');
+                    return res.json();
+                })
+                .then(() => {
+                    showSaved();
+                })
+                .catch(error => {
+                    console.error('Error updating plan:', error);
+                    showError('Failed to save changes. Please check your connection.');
+                });
+        }
+
+        function deletePlan(id) {
+            if (!confirm('Are you sure you want to delete this item?')) return;
+
+            const originalPlans = [...plans];
+            plans = plans.filter(p => p.id !== id);
+            renderPlans();
+
+            fetch(`/api/daily-plans/${id}/`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+                .then(res => {
+                    if (!res.ok) throw new Error('Delete failed');
+                    showSaved();
+                })
+                .catch(error => {
+                    console.error('Error deleting plan:', error);
+                    alert('Failed to delete item. Reverting changes.');
+                    plans = originalPlans;
+                    renderPlans();
+                });
+        }
+
+        function movingItem(id, direction) {
+            // Get active plans sorted by current order
+            let activePlans = plans.filter(p => !p.is_completed).sort((a, b) => a.order - b.order);
+            const index = activePlans.findIndex(p => p.id === id);
+
+            if (index === -1) return;
+
+            if (direction === 'up' && index > 0) {
+                // Remove item and insert it before previous
+                const [item] = activePlans.splice(index, 1);
+                activePlans.splice(index - 1, 0, item);
+            } else if (direction === 'down' && index < activePlans.length - 1) {
+                // Remove item and insert it after next
+                const [item] = activePlans.splice(index, 1);
+                activePlans.splice(index + 1, 0, item);
+            } else {
+                return; // Nothing to do
+            }
+
+            // Re-normalize ALL active orders to ensure they are sequential and unique
+            activePlans.forEach((p, i) => {
+                p.order = i;
+            });
+
+            renderPlans();
+
+            // Debounced Bulk Update
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(saveOrder, 800);
+            showSaving();
+        }
+
+        function saveOrder() {
+            const updates = plans.map(p => ({ id: p.id, order: p.order }));
+
+            fetch('/api/daily-plans/bulk_update_order/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify(updates)
+            })
+                .then(res => {
+                    if (!res.ok) throw new Error('Failed to save order');
+                    return res.json();
+                })
+                .then(() => {
+                    showSaved();
+                })
+                .catch(error => {
+                    console.error('Error saving order:', error);
+                    showError('Failed to save order.');
+                });
+        }
+
+        function triggerAutoSave(id, data) {
+            clearTimeout(saveTimeout);
+            showSaving();
+            saveTimeout = setTimeout(() => {
+                updatePlan(id, data);
+            }, 1000); // 1 second debounce
+        }
+
+        function showSaving() {
+            saveStatus.innerHTML = 'Saving <span class="spinner-border spinner-border-sm ms-1"></span>';
+            saveStatus.classList.remove('text-muted', 'text-danger');
+            saveStatus.classList.add('text-warning');
+            saveStatus.style.opacity = '1';
+        }
+
+        function showError(message) {
+            saveStatus.innerHTML = `${message} <i class="bi bi-exclamation-triangle"></i>`;
+            saveStatus.classList.remove('text-warning', 'text-muted');
+            saveStatus.classList.add('text-danger');
+            saveStatus.style.opacity = '1';
+        }
+
+        function showSaved() {
+            saveStatus.innerHTML = 'All changes saved <i class="bi bi-check2"></i>';
+            saveStatus.classList.remove('text-warning', 'text-danger');
+            saveStatus.classList.add('text-muted');
+            setTimeout(() => {
+                if (saveStatus.innerHTML.includes('bi-check2')) {
+                    saveStatus.style.opacity = '0';
+                }
+            }, 3000);
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    });
+</script>
+{% endblock %}

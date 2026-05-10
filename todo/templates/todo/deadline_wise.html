@@ -1,0 +1,994 @@
+{% extends 'todo/base.html' %}
+{% load custom_filters %}
+
+{% block title %}Deadline-wise Tasks - PrioriTodo{% endblock %}
+
+{% block content %}
+<div class="deadline-wise-container">
+    <div class="section-header">
+        <h2><i class="bi bi-calendar-event"></i> Tasks by Deadline</h2>
+        <a href="{% url 'todo:index' %}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section mb-4" id="filterSection">
+        <div class="filter-header" onclick="toggleFilterDropdown(event)">
+            <h5 class="mb-0">
+                <i class="bi bi-funnel"></i> Filters
+            </h5>
+            <i class="bi bi-chevron-down filter-toggle-icon"></i>
+        </div>
+
+        <form id="filterForm" method="get" class="filter-form">
+            <!-- Tags Filter -->
+            <div class="filter-group">
+                <label class="filter-label">Tags</label>
+                <div class="filter-options">
+                    {% for tag in all_tags %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="tags" value="{{ tag.id }}"
+                            id="tag_{{ tag.id }}" onchange="applyFilters()" {% if tag.id|stringformat:'s' in selected_tags %}checked{% endif %}>
+                        <label class="form-check-label" for="tag_{{ tag.id }}">
+                            <span class="tag-color-dot" style="background-color: {{ tag.color }};"></span>
+                            {{ tag.name }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                    {% if not all_tags %}
+                    <p class="text-muted small mb-0">No tags available</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Priority Filter -->
+            <div class="filter-group">
+                <label class="filter-label">Priority</label>
+                <div class="filter-options">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="priority" value="H" id="priority_h"
+                            onchange="applyFilters()" {% if "H" in selected_priorities %}checked{% endif %}>
+                        <label class="form-check-label" for="priority_h">
+                            <i class="bi bi-flag-fill" style="color: #dc3545;"></i> High
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="priority" value="M" id="priority_m"
+                            onchange="applyFilters()" {% if "M" in selected_priorities %}checked{% endif %}>
+                        <label class="form-check-label" for="priority_m">
+                            <i class="bi bi-flag" style="color: #ffc107;"></i> Medium
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="priority" value="L" id="priority_l"
+                            onchange="applyFilters()" {% if "L" in selected_priorities %}checked{% endif %}>
+                        <label class="form-check-label" for="priority_l">
+                            <i class="bi bi-flag" style="color: #28a745;"></i> Low
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Due Date Range Filter -->
+            <div class="filter-group">
+                <label class="filter-label">Due Date Range</label>
+                <div class="filter-options">
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="due_date_range" value="" id="due_date_all"
+                            onchange="applyFilters()" {% if not due_date_range %}checked{% endif %}>
+                        <label class="form-check-label" for="due_date_all">
+                            <i class="bi bi-calendar"></i> All Dates
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="due_date_range" value="today"
+                            id="due_date_today" onchange="applyFilters()" {% if due_date_range == 'today' %}checked{% endif %}>
+                        <label class="form-check-label" for="due_date_today">
+                            <i class="bi bi-calendar-today"></i> Today
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="due_date_range" value="next_7_days"
+                            id="due_date_7" onchange="applyFilters()" {% if due_date_range == 'next_7_days' %}checked{% endif %}>
+                        <label class="form-check-label" for="due_date_7">
+                            <i class="bi bi-calendar-week"></i> Next 7 Days
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="due_date_range" value="next_30_days"
+                            id="due_date_30" onchange="applyFilters()" {% if due_date_range == 'next_30_days' %}checked{% endif %}>
+                        <label class="form-check-label" for="due_date_30">
+                            <i class="bi bi-calendar-month"></i> Next 30 Days
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="due_date_range" value="custom"
+                            id="due_date_custom" onchange="toggleCustomDateRange()" {% if due_date_range == 'custom' %}checked{% endif %}>
+                        <label class="form-check-label" for="due_date_custom">
+                            <i class="bi bi-calendar-range"></i> Custom Range
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Custom Date Range Inputs -->
+                <div id="customDateRange" class="custom-date-range" {% if due_date_range != 'custom' %}style="display: none;"{% endif %}>
+                    <div class="row g-2">
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label small mb-1">From</label>
+                            <input type="date" class="form-control form-control-sm" name="date_from" id="dateFrom"
+                                value="{{ date_from }}" onchange="applyFilters()">
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label class="form-label small mb-1">To</label>
+                            <input type="date" class="form-control form-control-sm" name="date_to" id="dateTo"
+                                value="{{ date_to }}" onchange="applyFilters()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Filter Actions -->
+        <div class="filter-actions" style="display: none;">
+            <button type="button" class="btn btn-sm btn-primary" onclick="applyFilters()" style="flex: 1;">
+                <i class="bi bi-check-circle"></i> Apply Filters
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearFilters()" style="flex: 1;">
+                <i class="bi bi-x-circle"></i> Clear Filters
+            </button>
+        </div>
+    </div>
+
+    {% if overdue %}
+    <div class="deadline-section overdue">
+        <div class="deadline-header">
+            <h4 class="deadline-title">
+                <i class="bi bi-exclamation-circle-fill"></i> Overdue
+            </h4>
+            <span class="badge bg-danger">{{ overdue.count }}</span>
+        </div>
+        <div class="tasks-list">
+            {% for task in overdue %}
+            <div class="deadline-task-item overdue-item" onclick="openTaskDetails('{{ task.id }}')">
+                <div class="task-checkbox-area">
+                    <input type="checkbox" class="task-checkbox" {% if task.completed %}checked{% endif %}
+                        onchange="toggleTask('{{ task.id }}'); event.stopPropagation();">
+                </div>
+                <div class="task-info">
+                    <div class="task-title">{{ task.title }}</div>
+                    <div class="task-meta">
+                        <span class="task-chip deadline-chip">
+                            <i class="bi bi-calendar"></i>
+                            {{ task.due_date|date:"M d, Y" }}
+                        </span>
+                        {% if task.priority %}
+                        <span class="task-chip priority-chip priority-{{ task.priority|lower }}">
+                            {{ task.get_priority_display }}
+                        </span>
+                        {% endif %}
+                        {% for tag in task.tags.all %}
+                        <span class="task-chip tag"
+                            style="background-color: {{ tag.color }}20; color: {{ tag.color }};">
+                            {{ tag.name }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="task-actions">
+                    <button class="btn btn-sm btn-outline-danger"
+                        onclick="deleteTask('{{ task.id }}'); event.stopPropagation();">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if urgent %}
+    <div class="deadline-section urgent">
+        <div class="deadline-header">
+            <h4 class="deadline-title">
+                <i class="bi bi-exclamation-triangle-fill"></i> Due Within 2 Days
+            </h4>
+            <span class="badge bg-warning">{{ urgent.count }}</span>
+        </div>
+        <div class="tasks-list">
+            {% for task in urgent %}
+            <div class="deadline-task-item urgent-item" onclick="openTaskDetails('{{ task.id }}')">
+                <div class="task-checkbox-area">
+                    <input type="checkbox" class="task-checkbox" {% if task.completed %}checked{% endif %}
+                        onchange="toggleTask('{{ task.id }}'); event.stopPropagation();">
+                </div>
+                <div class="task-info">
+                    <div class="task-title">{{ task.title }}</div>
+                    <div class="task-meta">
+                        <span class="task-chip deadline-chip">
+                            <i class="bi bi-calendar"></i>
+                            {{ task.due_date|date:"M d" }}
+                        </span>
+                        {% if task.priority %}
+                        <span class="task-chip priority-chip priority-{{ task.priority|lower }}">
+                            {{ task.get_priority_display }}
+                        </span>
+                        {% endif %}
+                        {% for tag in task.tags.all %}
+                        <span class="task-chip tag"
+                            style="background-color: {{ tag.color }}20; color: {{ tag.color }};">
+                            {{ tag.name }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="task-actions">
+                    <button class="btn btn-sm btn-outline-warning"
+                        onclick="deleteTask('{{ task.id }}'); event.stopPropagation();">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if soon %}
+    <div class="deadline-section soon">
+        <div class="deadline-header">
+            <h4 class="deadline-title">
+                <i class="bi bi-calendar-check"></i> Due Within 7 Days
+            </h4>
+            <span class="badge bg-info">{{ soon.count }}</span>
+        </div>
+        <div class="tasks-list">
+            {% for task in soon %}
+            <div class="deadline-task-item soon-item" onclick="openTaskDetails('{{ task.id }}')">
+                <div class="task-checkbox-area">
+                    <input type="checkbox" class="task-checkbox" {% if task.completed %}checked{% endif %}
+                        onchange="toggleTask('{{ task.id }}'); event.stopPropagation();">
+                </div>
+                <div class="task-info">
+                    <div class="task-title">{{ task.title }}</div>
+                    <div class="task-meta">
+                        <span class="task-chip deadline-chip">
+                            <i class="bi bi-calendar"></i>
+                            {{ task.due_date|date:"M d" }}
+                        </span>
+                        {% if task.priority %}
+                        <span class="task-chip priority-chip priority-{{ task.priority|lower }}">
+                            {{ task.get_priority_display }}
+                        </span>
+                        {% endif %}
+                        {% for tag in task.tags.all %}
+                        <span class="task-chip tag"
+                            style="background-color: {{ tag.color }}20; color: {{ tag.color }};">
+                            {{ tag.name }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="task-actions">
+                    <button class="btn btn-sm btn-outline-info"
+                        onclick="deleteTask('{{ task.id }}'); event.stopPropagation();">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if later %}
+    <div class="deadline-section later">
+        <div class="deadline-header">
+            <h4 class="deadline-title">
+                <i class="bi bi-calendar-plus"></i> Later
+            </h4>
+            <span class="badge bg-success">{{ later.count }}</span>
+        </div>
+        <div class="tasks-list">
+            {% for task in later %}
+            <div class="deadline-task-item later-item" onclick="openTaskDetails('{{ task.id }}')">
+                <div class="task-checkbox-area">
+                    <input type="checkbox" class="task-checkbox" {% if task.completed %}checked{% endif %}
+                        onchange="toggleTask('{{ task.id }}'); event.stopPropagation();">
+                </div>
+                <div class="task-info">
+                    <div class="task-title">{{ task.title }}</div>
+                    <div class="task-meta">
+                        <span class="task-chip deadline-chip">
+                            <i class="bi bi-calendar"></i>
+                            {{ task.due_date|date:"M d" }}
+                        </span>
+                        {% if task.priority %}
+                        <span class="task-chip priority-chip priority-{{ task.priority|lower }}">
+                            {{ task.get_priority_display }}
+                        </span>
+                        {% endif %}
+                        {% for tag in task.tags.all %}
+                        <span class="task-chip tag"
+                            style="background-color: {{ tag.color }}20; color: {{ tag.color }};">
+                            {{ tag.name }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="task-actions">
+                    <button class="btn btn-sm btn-outline-success"
+                        onclick="deleteTask('{{ task.id }}'); event.stopPropagation();">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not overdue and not urgent and not soon and not later %}
+    <div class="empty-state">
+        <i class="bi bi-calendar-x"></i>
+        <h3>No Tasks with Deadlines</h3>
+        <p>Add deadlines to your tasks to see them here</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .deadline-wise-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #eee;
+    }
+
+    .section-header h2 {
+        margin: 0;
+        color: #333;
+    }
+
+    .deadline-section {
+        margin-bottom: 30px;
+    }
+
+    .deadline-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+        padding: 10px 0;
+        border-bottom: 2px solid #eee;
+    }
+
+    .deadline-title {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .deadline-section.overdue .deadline-title {
+        color: #dc3545;
+    }
+
+    .deadline-section.urgent .deadline-title {
+        color: #ffc107;
+    }
+
+    .deadline-section.soon .deadline-title {
+        color: #17a2b8;
+    }
+
+    .deadline-section.later .deadline-title {
+        color: #28a745;
+    }
+
+    .tasks-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .deadline-task-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 15px;
+        background: #f9f9f9;
+        border-radius: 12px;
+        border-left: 4px solid #ddd;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .deadline-task-item:hover {
+        background: #f0f0f0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .deadline-task-item.overdue-item {
+        border-left-color: #dc3545;
+    }
+
+    .deadline-task-item.urgent-item {
+        border-left-color: #ffc107;
+    }
+
+    .deadline-task-item.soon-item {
+        border-left-color: #17a2b8;
+    }
+
+    .deadline-task-item.later-item {
+        border-left-color: #28a745;
+    }
+
+    .task-checkbox-area {
+        flex-shrink: 0;
+        padding-top: 2px;
+    }
+
+    .task-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .task-title {
+        font-weight: 500;
+        color: #333;
+        margin-bottom: 8px;
+    }
+
+    .task-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .deadline-chip {
+        background: #f0f0f0;
+        color: #666;
+        font-size: 0.85rem;
+        padding: 4px 8px;
+        border-radius: 6px;
+    }
+
+    .priority-chip {
+        font-size: 0.75rem;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+
+    .priority-h {
+        background: #ffe0e0;
+        color: #dc3545;
+    }
+
+    .priority-m {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .priority-l {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .task-actions {
+        flex-shrink: 0;
+        display: flex;
+        gap: 5px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        color: #ddd;
+        margin-bottom: 15px;
+    }
+
+    .empty-state h3 {
+        color: #666;
+        margin: 15px 0 5px 0;
+    }
+
+    /* Filter Section Styles */
+    .filter-section {
+        background: white;
+        border-radius: 12px;
+        padding: 0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-bottom: 20px;
+        border: 1px solid #e0e0e0;
+        position: relative;
+        z-index: 10;
+    }
+
+    .filter-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 20px;
+        border-bottom: 1px solid #e0e0e0;
+        cursor: pointer;
+        user-select: none;
+        transition: background-color 0.2s ease;
+    }
+
+    .filter-header:hover {
+        background-color: #f8f9fa;
+    }
+
+    .filter-header h5 {
+        color: #333;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        flex: 1;
+    }
+
+    .filter-toggle-icon {
+        font-size: 1.2rem;
+        color: #666;
+        transition: transform 0.3s ease;
+        margin-left: auto;
+    }
+
+    .filter-section.filter-open .filter-toggle-icon {
+        transform: rotate(180deg);
+    }
+
+    .filter-form {
+        display: none;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        padding: 20px;
+        animation: slideDown 0.3s ease;
+    }
+
+    .filter-section.filter-open .filter-form {
+        display: grid;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .filter-label {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #333;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .filter-options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .form-check-input {
+        margin-top: 0;
+        cursor: pointer;
+    }
+
+    .form-check-label {
+        cursor: pointer;
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .form-check-label:hover {
+        color: #333;
+    }
+
+    .tag-color-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .custom-date-range {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #e0e0e0;
+    }
+
+    .custom-date-range .form-control-sm {
+        font-size: 0.875rem;
+    }
+
+    /* Filter action buttons container */
+    .filter-actions {
+        display: none;
+        padding: 0 20px 20px 20px;
+        border-top: 1px solid #e0e0e0;
+        margin-top: 16px;
+    }
+
+    .filter-section.filter-open .filter-actions {
+        display: flex;
+    }
+
+    @media (max-width: 768px) {
+        .filter-form {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .filter-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .filter-section {
+            padding: 0;
+        }
+
+        .deadline-wise-container {
+            padding: 12px;
+        }
+
+        .section-header {
+            flex-direction: column;
+            gap: 15px;
+            align-items: flex-start;
+        }
+
+        .deadline-task-item {
+            gap: 10px;
+            padding: 12px;
+        }
+    }
+
+    /* ========== DARK MODE STYLES ========== */
+    [data-theme="dark"] .deadline-wise-container {
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .section-header {
+        border-bottom-color: var(--dark-border);
+    }
+
+    [data-theme="dark"] .section-header h2 {
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .deadline-header {
+        border-bottom-color: var(--dark-border);
+    }
+
+    [data-theme="dark"] .deadline-title {
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .deadline-section.overdue .deadline-title {
+        color: #ff5252;
+    }
+
+    [data-theme="dark"] .deadline-section.urgent .deadline-title {
+        color: var(--dark-accent-primary);
+    }
+
+    [data-theme="dark"] .deadline-section.soon .deadline-title {
+        color: #4fc3f7;
+    }
+
+    [data-theme="dark"] .deadline-section.later .deadline-title {
+        color: #4caf50;
+    }
+
+    [data-theme="dark"] .deadline-task-item {
+        background: var(--dark-bg-card) !important;
+        border-left-color: var(--dark-border);
+    }
+
+    [data-theme="dark"] .deadline-task-item:hover {
+        background: var(--dark-bg-tertiary) !important;
+        box-shadow: 0 2px 8px var(--dark-shadow);
+    }
+
+    [data-theme="dark"] .deadline-task-item.overdue-item {
+        border-left-color: #ff5252;
+        background-color: rgba(255, 82, 82, 0.1) !important;
+    }
+
+    [data-theme="dark"] .deadline-task-item.urgent-item {
+        border-left-color: var(--dark-accent-primary);
+        background-color: rgba(255, 152, 0, 0.1) !important;
+    }
+
+    [data-theme="dark"] .deadline-task-item.soon-item {
+        border-left-color: #4fc3f7;
+        background-color: rgba(79, 195, 247, 0.1) !important;
+    }
+
+    [data-theme="dark"] .deadline-task-item.later-item {
+        border-left-color: #4caf50;
+        background-color: rgba(76, 175, 80, 0.1) !important;
+    }
+
+    [data-theme="dark"] .task-title {
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .deadline-chip {
+        background: var(--dark-bg-tertiary);
+        color: var(--dark-text-secondary);
+    }
+
+    [data-theme="dark"] .priority-h {
+        background: rgba(211, 47, 47, 0.2);
+        color: #ff5252;
+    }
+
+    [data-theme="dark"] .priority-m {
+        background: rgba(255, 152, 0, 0.2);
+        color: var(--dark-accent-primary);
+    }
+
+    [data-theme="dark"] .priority-l {
+        background: rgba(76, 175, 80, 0.2);
+        color: #81c784;
+    }
+
+    [data-theme="dark"] .empty-state {
+        color: var(--dark-text-secondary);
+    }
+
+    [data-theme="dark"] .empty-state h3 {
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .empty-state i {
+        color: var(--dark-border);
+    }
+
+    /* Filter Section Dark Mode */
+    [data-theme="dark"] .filter-section {
+        background: var(--dark-bg-card);
+        border-color: var(--dark-border);
+    }
+
+    [data-theme="dark"] .filter-header {
+        border-bottom-color: var(--dark-border);
+    }
+
+    [data-theme="dark"] .filter-header:hover {
+        background-color: var(--dark-bg-tertiary);
+    }
+
+    [data-theme="dark"] .filter-header h5 {
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .filter-toggle-icon {
+        color: var(--dark-text-secondary);
+    }
+
+    [data-theme="dark"] .filter-label {
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .form-check-label {
+        color: var(--dark-text-secondary);
+    }
+
+    [data-theme="dark"] .form-check-label:hover {
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .custom-date-range {
+        border-top-color: var(--dark-border);
+    }
+
+    [data-theme="dark"] .filter-actions {
+        border-top-color: var(--dark-border);
+    }
+</style>
+
+<script>
+    async function toggleTask(taskId) {
+        try {
+            const response = await fetch(`/api/tasks/${taskId}/toggle_complete/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+                // No body needed - endpoint doesn't require it
+            });
+
+            if (!response.ok) {
+                const text = await response.text();
+                throw new Error(`HTTP ${response.status}: ${text}`);
+            }
+
+            const data = await response.json();
+            location.reload();
+        } catch (error) {
+            console.error('Error toggling task:', error);
+            alert('Error toggling task: ' + error.message);
+        }
+    }
+
+    async function deleteTask(taskId) {
+        if (!confirm('Are you sure you want to delete this task?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/tasks/${taskId}/`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            });
+
+            if (response.ok) {
+                location.reload();
+            } else {
+                alert('Error deleting task');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error deleting task');
+        }
+    }
+
+    function openTaskDetails(taskId) {
+        // TODO: Open task details modal
+        console.log('Open task details for:', taskId);
+    }
+
+    // Toggle filter dropdown
+    function toggleFilterDropdown(event) {
+        event.preventDefault();
+        const filterSection = document.getElementById('filterSection');
+        filterSection.classList.toggle('filter-open');
+    }
+
+    function toggleCustomDateRange() {
+        const customRange = document.getElementById('customDateRange');
+        const isCustom = document.getElementById('due_date_custom').checked;
+        if (isCustom) {
+            customRange.style.display = 'block';
+        } else {
+            customRange.style.display = 'none';
+            document.getElementById('dateFrom').value = '';
+            document.getElementById('dateTo').value = '';
+        }
+    }
+
+    // Restore filter states from URL on page load
+    document.addEventListener('DOMContentLoaded', function () {
+        const searchParams = new URLSearchParams(window.location.search);
+
+        // Restore tag filters
+        const tags = searchParams.getAll('tags');
+        tags.forEach(tagId => {
+            const checkbox = document.getElementById(`tag_${tagId}`);
+            if (checkbox) checkbox.checked = true;
+        });
+
+        // Restore priority filters
+        const priorities = searchParams.getAll('priority');
+        priorities.forEach(priority => {
+            const checkboxId = priority === 'H' ? 'priority_h' : priority === 'M' ? 'priority_m' : 'priority_l';
+            const checkbox = document.getElementById(checkboxId);
+            if (checkbox) checkbox.checked = true;
+        });
+
+        // Restore due date range
+        const dueDate = searchParams.get('due_date_range');
+        if (dueDate) {
+            let radioId = 'due_date_all';
+            if (dueDate === 'today') radioId = 'due_date_today';
+            else if (dueDate === 'next_7_days') radioId = 'due_date_7';
+            else if (dueDate === 'next_30_days') radioId = 'due_date_30';
+            else if (dueDate === 'custom') {
+                radioId = 'due_date_custom';
+                document.getElementById('customDateRange').style.display = 'block';
+            }
+
+            const radio = document.getElementById(radioId);
+            if (radio) radio.checked = true;
+        }
+
+        // Restore custom date range
+        const dateFrom = searchParams.get('date_from');
+        const dateTo = searchParams.get('date_to');
+        if (dateFrom) document.getElementById('dateFrom').value = dateFrom;
+        if (dateTo) document.getElementById('dateTo').value = dateTo;
+    });
+
+    function applyFilters() {
+        const form = document.getElementById('filterForm');
+        const formData = new FormData(form);
+
+        // Build query string
+        const params = new URLSearchParams();
+
+        // Add tags
+        const tags = formData.getAll('tags');
+        tags.forEach(tag => params.append('tags', tag));
+
+        // Add priority
+        const priorities = formData.getAll('priority');
+        priorities.forEach(priority => params.append('priority', priority));
+
+        // Add due date range
+        const dueDateRange = formData.get('due_date_range');
+        if (dueDateRange) {
+            params.append('due_date_range', dueDateRange);
+        }
+
+        // Add custom date range if applicable
+        if (dueDateRange === 'custom') {
+            const dateFrom = formData.get('date_from');
+            const dateTo = formData.get('date_to');
+            if (dateFrom) params.append('date_from', dateFrom);
+            if (dateTo) params.append('date_to', dateTo);
+        }
+
+        // Redirect with filters
+        const queryString = params.toString();
+        const url = queryString ? `?${queryString}` : '';
+        window.location = `{% url 'todo:deadline_wise' %}${url}`;
+    }
+
+    function clearFilters() {
+        // Clear all checkboxes and radio buttons
+        document.getElementById('filterForm').reset();
+        document.getElementById('customDateRange').style.display = 'none';
+
+        // Redirect to deadline page without filters
+        window.location = `{% url 'todo:deadline_wise' %}`;
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,926 @@
+{% extends 'todo/base.html' %}
+{% load custom_filters %}
+
+{% block title %}Profile - PrioriTodo{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header mb-4">
+        <h2><i class="bi bi-person-circle"></i> Your Productivity Dashboard</h2>
+        <p class="text-muted">Welcome back, {{ user.username }}!</p>
+    </div>
+
+    <!-- User Info Card (Mobile Only) -->
+    <div class="user-info-card mb-4">
+        <div class="user-info-content">
+            <div class="user-avatar">
+                <i class="bi bi-person-circle"></i>
+            </div>
+            <div class="user-details">
+                <h4>{{ user.username }}</h4>
+                <p class="text-muted">{{ user.email }}</p>
+            </div>
+        </div>
+        <div class="user-actions">
+            <button type="button" class="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle dark mode">
+                <i class="bi bi-moon-fill"></i>
+            </button>
+            <a href="{% url 'todo:logout' %}" class="btn btn-danger btn-logout">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stat-card stat-primary">
+                <div class="stat-icon">
+                    <i class="bi bi-list-task"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ total_tasks }}</h3>
+                    <p>Total Tasks</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <a href="{% url 'todo:completed_tasks' %}" class="text-decoration-none">
+                <div class="stat-card stat-success h-100">
+                    <div class="stat-icon">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ completed_tasks }}</h3>
+                        <p>Completed</p>
+                        <small>{{ completion_rate|floatformat:1 }}% completion rate</small>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stat-card stat-warning">
+                <div class="stat-icon">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ in_progress }}</h3>
+                    <p>In Progress</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stat-card stat-teal">
+                <div class="stat-icon">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ total_meeting_notes|default:0 }}</h3>
+                    <p>Meeting Notes</p>
+                    <small>{{ completed_meeting_notes|default:0 }} completed</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar-week"></i> This Week</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h2 class="text-primary">{{ weekly_completed }}</h2>
+                    <p class="text-muted">Tasks Completed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar-month"></i> This Month</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h2 class="text-info">{{ monthly_completed }}</h2>
+                    <p class="text-muted">Tasks Completed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-fire"></i> Current Streak</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h2 class="text-success">{{ current_streak }}</h2>
+                    <p class="text-muted">Days in a row</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quadrant Analysis -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4><i class="bi bi-grid-3x3-gap"></i> Quadrant Analysis</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for stat in quadrant_stats %}
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <div class="quadrant-stat-card" data-quadrant="{{ stat.code|lower }}">
+                        <h5>{{ stat.label }}</h5>
+                        <div class="quadrant-numbers">
+                            <div class="quadrant-number">
+                                <span class="number">{{ stat.total }}</span>
+                                <span class="label">Total</span>
+                            </div>
+                            <div class="quadrant-number">
+                                <span class="number">{{ stat.completed }}</span>
+                                <span class="label">Completed</span>
+                            </div>
+                            <div class="quadrant-number">
+                                <span class="number">{{ stat.in_progress }}</span>
+                                <span class="label">In Progress</span>
+                            </div>
+                        </div>
+                        <div class="progress mb-2" style="height: 20px;">
+                            <div class="progress-bar" role="progressbar" style="width: {{ stat.completion_rate }}%"
+                                aria-valuenow="{{ stat.completion_rate }}" aria-valuemin="0" aria-valuemax="100">
+                                {{ stat.completion_rate|floatformat:1 }}%
+                            </div>
+                        </div>
+                        {% if stat.avg_completion_time %}
+                        <small class="text-muted">
+                            Avg: {{ stat.avg_completion_time|format_hours }}
+                        </small>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <!-- Daily Completion Trend -->
+        <div class="col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5><i class="bi bi-bar-chart"></i> Daily Completion (Last 7 Days)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="dailyChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Trend -->
+        <div class="col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5><i class="bi bi-graph-up"></i> Weekly Trend (Last 4 Weeks)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="weeklyChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Time-based Analytics -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar-day"></i> Busiest Day</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h3>{{ busiest_day.0 }}</h3>
+                    <p class="text-muted">{{ busiest_day.1 }} tasks created</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="bi bi-clock"></i> Current Streak & Most Productive Hour</h5>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <i class="bi bi-fire"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-value">
+                            {{ current_streak }}
+                        </div>
+                        <div class="stat-label">Day Streak</div>
+                        <div class="stat-subtext">of productivity</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <i class="bi bi-graph-up"></i>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-value">
+                            {{ most_productive_hour.0|subtract:12 }}:00 PM
+                        </div>
+                        <div class="stat-label">Most Productive Hour</div>
+                        <div class="stat-subtext">4 tasks completed</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-speedometer2"></i> Average Completion Time</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h3>{{ avg_completion_time|format_hours }}</h3>
+                    <p class="text-muted">Per task</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tag Analysis -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4><i class="bi bi-tags"></i> Tag Analysis</h4>
+        </div>
+        <div class="card-body">
+            {% if tag_stats %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Tag</th>
+                            <th>Total Tasks</th>
+                            <th>Completed</th>
+                            <th>Overdue</th>
+                            <th>Completion Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stat in tag_stats %}
+                        <tr>
+                            <td>
+                                <span class="badge" style="background-color: {{ stat.tag.color }}; color: white;">
+                                    {{ stat.tag.name }}
+                                </span>
+                            </td>
+                            <td>{{ stat.total }}</td>
+                            <td>{{ stat.completed }}</td>
+                            <td>
+                                {% if stat.overdue > 0 %}
+                                <span class="badge bg-danger">{{ stat.overdue }}</span>
+                                {% else %}
+                                <span class="text-muted">0</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar" role="progressbar"
+                                        style="width: {{ stat.completion_rate }}%"
+                                        aria-valuenow="{{ stat.completion_rate }}" aria-valuemin="0"
+                                        aria-valuemax="100">
+                                        {{ stat.completion_rate|floatformat:1 }}%
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted text-center">No tags yet. Start tagging your tasks to see analytics!</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="card">
+        <div class="card-header">
+            <h4><i class="bi bi-clock-history"></i> Recent Activity</h4>
+        </div>
+        <div class="card-body">
+            {% if recent_activities %}
+            <div class="activity-list">
+                {% for activity in recent_activities %}
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        {% if activity.action == 'create' %}
+                        <i class="bi bi-plus-circle text-success"></i>
+                        {% elif activity.action == 'update' %}
+                        <i class="bi bi-pencil text-primary"></i>
+                        {% elif activity.action == 'delete' %}
+                        <i class="bi bi-trash text-danger"></i>
+                        {% elif activity.action == 'complete' %}
+                        <i class="bi bi-check-circle text-success"></i>
+                        {% elif activity.action == 'uncomplete' %}
+                        <i class="bi bi-x-circle text-warning"></i>
+                        {% elif activity.action == 'move' %}
+                        <i class="bi bi-arrow-right-circle text-info"></i>
+                        {% else %}
+                        <i class="bi bi-circle text-secondary"></i>
+                        {% endif %}
+                    </div>
+                    <div class="activity-content">
+                        <strong>{{ activity.get_action_display }}</strong>
+                        {% if activity.task %}
+                        <span class="text-muted">- {{ activity.task.title }}</span>
+                        {% endif %}
+                        <small class="text-muted d-block">{{ activity.timestamp|date:"M d, Y H:i" }}</small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted text-center">No recent activity</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Theme Settings Card -->
+    <div class="card mb-4 theme-settings-card">
+        <div class="card-header">
+            <h4><i class="bi bi-palette"></i> Theme Settings</h4>
+        </div>
+        <div class="card-body">
+            <div class="theme-setting-item">
+                <div class="theme-info">
+                    <h5>Dark Mode</h5>
+                    <p class="text-muted mb-0">Switch between light and dark themes for a comfortable viewing experience
+                    </p>
+                </div>
+                <button type="button" class="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle dark mode">
+                    <i class="bi bi-moon-fill"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .profile-header {
+        text-align: center;
+        padding: 20px 0;
+        border-bottom: 2px solid #eee;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        transition: transform 0.2s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-icon {
+        font-size: 2.5rem;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+    }
+
+    .stat-primary .stat-icon {
+        background: #e3f2fd;
+        color: #1976d2;
+    }
+
+    .stat-success .stat-icon {
+        background: #e8f5e9;
+        color: #388e3c;
+    }
+
+    .stat-warning .stat-icon {
+        background: #fff3e0;
+        color: #f57c00;
+    }
+
+    .stat-danger .stat-icon {
+        background: #ffebee;
+        color: #d32f2f;
+    }
+
+    .stat-content h3 {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: bold;
+    }
+
+    .stat-content p {
+        margin: 5px 0 0 0;
+        color: #666;
+    }
+
+    .quadrant-stat-card {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        border-left: 4px solid;
+    }
+
+    .quadrant-stat-card[data-quadrant="iu"] {
+        border-left-color: #D46B60;
+    }
+
+    .quadrant-stat-card[data-quadrant="in"] {
+        border-left-color: #3F7A57;
+    }
+
+    .quadrant-stat-card[data-quadrant="ui"] {
+        border-left-color: #C97A38;
+    }
+
+    .quadrant-stat-card[data-quadrant="nn"] {
+        border-left-color: #415860;
+    }
+
+    .quadrant-numbers {
+        display: flex;
+        justify-content: space-around;
+        margin: 15px 0;
+    }
+
+    .quadrant-number {
+        text-align: center;
+    }
+
+    .quadrant-number .number {
+        display: block;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .quadrant-number .label {
+        display: block;
+        font-size: 0.75rem;
+        color: #666;
+        text-transform: uppercase;
+    }
+
+    .activity-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .activity-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+
+    .activity-icon {
+        font-size: 1.5rem;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #f5f5f5;
+    }
+
+    .activity-content {
+        flex: 1;
+    }
+
+    /* User Info Card (Mobile Only) */
+    .user-info-card {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        display: none;
+        /* Hidden by default on desktop */
+    }
+
+    .user-info-content {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .user-avatar {
+        font-size: 3.5rem;
+        color: var(--color-iu-accent, #D46B60);
+    }
+
+    .user-details h4 {
+        margin: 0;
+        font-size: 1.3rem;
+        font-weight: 600;
+    }
+
+    .user-details p {
+        margin: 5px 0 0 0;
+        font-size: 0.9rem;
+    }
+
+    .user-actions {
+        display: flex;
+        justify-content: center;
+    }
+
+    .btn-logout {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 24px;
+        font-weight: 500;
+        border-radius: 12px;
+    }
+
+    @media (max-width: 768px) {
+
+        /* Show user info card on mobile only */
+        .user-info-card {
+            display: block;
+        }
+
+        .profile-container {
+            padding: 10px;
+        }
+
+        .stat-card {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .quadrant-numbers {
+            flex-direction: column;
+            gap: 10px;
+        }
+    }
+
+    /* User actions layout */
+    .user-actions {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        align-items: center;
+    }
+
+    /* Theme Settings Card */
+    .theme-settings-card {
+        border: none;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .theme-settings-card .card-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 12px 12px 0 0;
+        padding: 20px;
+    }
+
+    .theme-settings-card .card-header h4 {
+        margin: 0;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .theme-setting-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 12px;
+    }
+
+    .theme-info h5 {
+        margin: 0 0 8px 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    /* ========== DARK MODE STYLES ========== */
+    [data-theme="dark"] .profile-container {
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .profile-header {
+        border-bottom-color: var(--dark-border);
+    }
+
+    [data-theme="dark"] .profile-header h2 {
+        color: var(--dark-text-primary);
+    }
+
+    /* User Info Card Dark Mode */
+    [data-theme="dark"] .user-info-card {
+        background: var(--dark-bg-card);
+        box-shadow: 0 2px 8px var(--dark-shadow);
+    }
+
+    [data-theme="dark"] .user-details h4 {
+        color: var(--dark-text-primary);
+    }
+
+    /* Stat Cards Dark Mode */
+    [data-theme="dark"] .stat-card {
+        background: var(--dark-bg-card);
+        box-shadow: 0 2px 8px var(--dark-shadow);
+        border: 1px solid var(--dark-border);
+    }
+
+    [data-theme="dark"] .stat-card:hover {
+        box-shadow: 0 4px 12px rgba(255, 152, 0, 0.2);
+        border-color: var(--dark-accent-primary);
+    }
+
+    [data-theme="dark"] .stat-content h3 {
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .stat-content p,
+    [data-theme="dark"] .stat-content small {
+        color: var(--dark-text-secondary);
+    }
+
+    [data-theme="dark"] .stat-primary .stat-icon {
+        background: rgba(255, 152, 0, 0.2);
+        color: var(--dark-accent-primary);
+    }
+
+    [data-theme="dark"] .stat-success .stat-icon {
+        background: rgba(76, 175, 80, 0.2);
+        color: #81c784;
+    }
+
+    [data-theme="dark"] .stat-warning .stat-icon {
+        background: rgba(255, 152, 0, 0.2);
+        color: var(--dark-accent-primary);
+    }
+
+    [data-theme="dark"] .stat-teal .stat-icon {
+        background: rgba(96, 125, 139, 0.2);
+        color: #90a4ae;
+    }
+
+    /* Cards Dark Mode */
+    [data-theme="dark"] .card {
+        background: var(--dark-bg-card);
+        border-color: var(--dark-border);
+    }
+
+    [data-theme="dark"] .card-header {
+        background: var(--dark-bg-tertiary);
+        border-bottom-color: var(--dark-border);
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .card-header h4,
+    [data-theme="dark"] .card-header h5 {
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .card-header.bg-primary {
+        background: var(--dark-accent-primary) !important;
+        color: #000 !important;
+    }
+
+    [data-theme="dark"] .card-header.bg-info {
+        background: var(--dark-accent-secondary) !important;
+        color: #000 !important;
+    }
+
+    [data-theme="dark"] .card-header.bg-success {
+        background: #4caf50 !important;
+        color: #000 !important;
+    }
+
+    [data-theme="dark"] .card-body {
+        color: var(--dark-text-primary);
+    }
+
+    /* Quadrant Stat Cards Dark Mode */
+    [data-theme="dark"] .quadrant-stat-card {
+        background: var(--dark-bg-tertiary);
+        border: 1px solid var(--dark-border);
+    }
+
+    [data-theme="dark"] .quadrant-stat-card[data-quadrant="iu"] {
+        border-left-color: var(--dark-iu-border);
+        border-left-width: 4px;
+    }
+
+    [data-theme="dark"] .quadrant-stat-card[data-quadrant="in"] {
+        border-left-color: var(--dark-in-border);
+        border-left-width: 4px;
+    }
+
+    [data-theme="dark"] .quadrant-stat-card[data-quadrant="ui"] {
+        border-left-color: var(--dark-ui-border);
+        border-left-width: 4px;
+    }
+
+    [data-theme="dark"] .quadrant-stat-card[data-quadrant="nn"] {
+        border-left-color: var(--dark-nn-border);
+        border-left-width: 4px;
+    }
+
+    [data-theme="dark"] .quadrant-number .number {
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .quadrant-number .label {
+        color: var(--dark-text-secondary);
+    }
+
+    /* Progress Bars Dark Mode */
+    [data-theme="dark"] .progress {
+        background: var(--dark-bg-tertiary);
+    }
+
+    [data-theme="dark"] .progress-bar {
+        background: var(--dark-accent-primary);
+    }
+
+    /* Table Dark Mode */
+    [data-theme="dark"] .table {
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .table thead th {
+        color: var(--dark-text-primary);
+        border-color: var(--dark-border);
+    }
+
+    [data-theme="dark"] .table tbody td {
+        border-color: var(--dark-border);
+    }
+
+    [data-theme="dark"] .table-hover tbody tr:hover {
+        background: var(--dark-bg-tertiary);
+    }
+
+    /* Activity Items Dark Mode */
+    [data-theme="dark"] .activity-item {
+        border-bottom-color: var(--dark-border);
+    }
+
+    [data-theme="dark"] .activity-icon {
+        background: var(--dark-bg-tertiary);
+    }
+
+    /* Theme Settings Card Dark Mode */
+    [data-theme="dark"] .theme-settings-card .card-header {
+        background: var(--dark-accent-primary) !important;
+        color: #000 !important;
+    }
+
+    [data-theme="dark"] .theme-setting-item {
+        background: var(--dark-bg-tertiary);
+    }
+
+    [data-theme="dark"] .theme-info h5 {
+        color: var(--dark-text-primary);
+    }
+
+    /* Badge Dark Mode */
+    [data-theme="dark"] .badge {
+        background: var(--dark-bg-tertiary);
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .badge.bg-danger {
+        background: #d32f2f !important;
+    }
+
+    [data-theme="dark"] .badge.bg-success {
+        background: #388e3c !important;
+    }
+
+    [data-theme="dark"] .badge.bg-primary {
+        background: var(--dark-accent-primary) !important;
+        color: #000 !important;
+    }
+
+    [data-theme="dark"] .badge.bg-info {
+        background: var(--dark-accent-secondary) !important;
+        color: #000 !important;
+    }
+
+    [data-theme="dark"] .badge.bg-secondary {
+        background: #616161 !important;
+    }
+
+    /* Text colors */
+    [data-theme="dark"] .text-primary {
+        color: var(--dark-accent-primary) !important;
+    }
+
+    [data-theme="dark"] .text-info {
+        color: var(--dark-accent-secondary) !important;
+    }
+
+    [data-theme="dark"] .text-success {
+        color: #4caf50 !important;
+    }
+</style>
+
+<!-- Chart.js for visualizations -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+    // Daily Completion Chart
+    const dailyCtx = document.getElementById('dailyChart');
+    if (dailyCtx) {
+        new Chart(dailyCtx, {
+            type: 'bar',
+            data: {
+                labels: [{% for day in daily_completion %}'{{ day.date }}'{% if not forloop.last %}, {% endif %} {% endfor %}],
+    datasets: [{
+        label: 'Tasks Completed',
+        data: [{% for day in daily_completion %}{{ day.count }}{% if not forloop.last %}, {% endif %} {% endfor %}],
+    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+        borderColor: 'rgba(54, 162, 235, 1)',
+            borderWidth: 1
+            }]
+        },
+    options: {
+        responsive: true,
+            maintainAspectRatio: false,
+                scales: {
+            y: {
+                beginAtZero: true,
+                    ticks: {
+                    stepSize: 1
+                }
+            }
+        }
+    }
+    });
+}
+
+    // Weekly Trend Chart
+    const weeklyCtx = document.getElementById('weeklyChart');
+    if (weeklyCtx) {
+        new Chart(weeklyCtx, {
+            type: 'line',
+            data: {
+                labels: [{% for week in weekly_trend %}'{{ week.week }}'{% if not forloop.last %}, {% endif %} {% endfor %}],
+    datasets: [{
+        label: 'Tasks Completed',
+        data: [{% for week in weekly_trend %}{{ week.count }}{% if not forloop.last %}, {% endif %} {% endfor %}],
+    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+        borderColor: 'rgba(75, 192, 192, 1)',
+            borderWidth: 2,
+                fill: true,
+                    tension: 0.4
+            }]
+        },
+    options: {
+        responsive: true,
+            maintainAspectRatio: false,
+                scales: {
+            y: {
+                beginAtZero: true,
+                    ticks: {
+                    stepSize: 1
+                }
+            }
+        }
+    }
+    });
+}
+</script>
+{% endblock %}
+
+

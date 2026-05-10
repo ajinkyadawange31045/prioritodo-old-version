@@ -1,0 +1,419 @@
+{% extends 'todo/base.html' %}
+{% load custom_filters %}
+
+{% block title %}Dashboard - PrioriTodo{% endblock %}
+
+{% block content %}
+
+<div class="quadrant-grid">
+    {% for quadrant_code, quadrant_info in quadrants.items %}
+    <div class="quadrant-card {{ quadrant_code|lower }}"
+        onclick="location.href='{% url 'todo:quadrant_detail' quadrant_code %}'">
+        <div class="quadrant-title">
+            {{ quadrant_info.label }}
+            <span class="task-count" style="font-size: 0.8rem; opacity: 0.7; display: block; margin-top: 4px;">
+                ({{ tasks_by_quadrant|get_item:quadrant_code|length }}/20)
+            </span>
+        </div>
+        <div class="tasks-container">
+            {% with tasks=tasks_by_quadrant|get_item:quadrant_code %}
+            {% if tasks %}
+            {% for task in tasks %}
+            <div class="task-item {% if task.completed %}completed task-completed{% elif task.due_date and task.due_date < today %}task-overdue{% elif task.due_date and task.due_date <= today|add_days:2 %}task-due-soon{% endif %}"
+                data-task-id="{{ task.id }}" data-completed="{{ task.completed|lower }}"
+                onclick="event.stopPropagation(); openTaskDetails('{{ task.id }}')">
+                <input type="checkbox" class="task-checkbox" {% if task.completed %}checked{% endif %}
+                    onclick="event.stopPropagation();"
+                    onchange="event.stopPropagation(); if(this.checked){ if(confirm('Are you sure?')){ toggleTask('{{ task.id }}'); }else{ this.checked=false; } }else{ toggleTask('{{ task.id }}'); }">
+                <div class="task-content">
+                    <div class="task-title">{{ task.title }}</div>
+                    <div class="task-meta">
+                        {% if task.due_date %}
+                        <span class="task-chip">
+                            <i class="bi bi-calendar"></i>
+                            {{ task.due_date|date:"M d" }}
+                            {% if task.due_date < today %}<i class="bi bi-exclamation-triangle ms-1"
+                                style="color: #dc3545;"></i>{% endif %}
+                        </span>
+                        {% endif %}
+                        {% if task.priority == 'H' %}
+                        <span class="task-chip" style="background-color: #ffcccc; color: #b30000;">
+                            <i class="bi bi-flag-fill"></i> High
+                        </span>
+                        {% endif %}
+                        {% for tag in task.tags.all %}
+                        <span class="task-chip tag"
+                            style="background-color: {{ tag.color }}20; color: {{ tag.color }};">
+                            {{ tag.name }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary task-edit-btn"
+                    onclick="event.stopPropagation(); openTaskModal('{{ task.id }}')" title="Edit Task">
+                    <i class="bi bi-pencil"></i>
+                </button>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <p>No tasks</p>
+                <small class="text-muted">Click to add tasks</small>
+            </div>
+            {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Upcoming Deadlines Section -->
+{% if upcoming_deadlines %}
+<div class="upcoming-deadlines-section mt-4">
+    <h5 class="mb-3">
+        <i class="bi bi-calendar-check"></i> Upcoming Deadlines
+    </h5>
+    <div class="deadlines-container">
+        {% for task in upcoming_deadlines %}
+        <div class="deadline-item {% if task.due_date < today %}overdue{% elif task.due_date == today %}today{% elif task.due_date <= today|add_days:2 %}urgent{% endif %}"
+            onclick="openTaskDetails('{{ task.id }}')">
+            <div class="deadline-date">
+                <i class="bi bi-calendar"></i>
+                {{ task.due_date|date:"M d" }}
+            </div>
+            <div class="deadline-title">{{ task.title }}</div>
+            <div class="deadline-quadrant quadrant-{{ task.quadrant|lower }}">
+                {{ task.get_quadrant_display|truncatewords:2 }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Meeting Notes Section -->
+{% include "todo/meeting_notes_section.html" %}
+
+<script>
+    function toggleTask(taskId) {
+        // Use the toggle_complete endpoint which handles repeat logic
+        fetch(`/api/tasks/${taskId}/toggle_complete/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({})  // Empty body to avoid JSON parse error
+        })
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => {
+                        throw new Error(`HTTP ${response.status}: ${text}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                // Check if this is a repeat task and show appropriate message
+                if (data.completed && data.repeat && data.repeat !== 'none' && data.repeat !== 'custom') {
+                    // Show toast notification for repeat task
+                    showToast(`Task completed! New "${data.title}" created for ${data.repeat}.`, 'success');
+                }
+                // Reload to show updated state
+                location.reload();
+            })
+            .catch(error => {
+                console.error('Error toggling task:', error);
+            });
+    }
+
+    function initializeTaskEventListeners() {
+        // Re-attach event listeners to task items after content update
+        const tasks = document.querySelectorAll('.task-item');
+        tasks.forEach(task => {
+            const taskId = task.dataset.taskId;
+            const checkbox = task.querySelector('.task-checkbox');
+            const editBtn = task.querySelector('.task-edit-btn');
+
+            // Reattach checkbox listener
+            if (checkbox) {
+                checkbox.removeEventListener('change', handleCheckboxChange);
+                checkbox.addEventListener('change', (e) => {
+                    e.stopPropagation();
+                    if (checkbox.checked) {
+                        if (confirm('Are you sure you want to mark this task as complete?')) {
+                            toggleTask(taskId);
+                        } else {
+                            checkbox.checked = false;
+                        }
+                    } else {
+                        toggleTask(taskId);
+                    }
+                });
+            }
+
+            // Reattach edit button listener
+            if (editBtn) {
+                editBtn.removeEventListener('click', handleEditClick);
+                editBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openTaskModal(taskId);
+                });
+            }
+
+            // Reattach task click listener
+            task.removeEventListener('click', handleTaskClick);
+            task.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openTaskDetails(taskId);
+            });
+        });
+    }
+
+    function handleCheckboxChange(e) {
+        // Placeholder handler
+    }
+
+    function handleEditClick(e) {
+        // Placeholder handler
+    }
+
+    function handleTaskClick(e) {
+        // Placeholder handler
+    }
+</script>
+
+<style>
+    .task-edit-btn {
+        flex-shrink: 0;
+        padding: 4px 8px;
+        margin-left: 8px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .task-edit-btn:hover {
+        background-color: var(--color-iu-accent);
+        color: white;
+        transform: scale(1.05);
+    }
+
+    .task-item {
+        position: relative;
+    }
+
+    /* Upcoming Deadlines */
+    .upcoming-deadlines-section {
+        background: white;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        margin-top: 20px;
+    }
+
+    .upcoming-deadlines-section h5 {
+        color: #333;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .deadlines-container {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        padding: 10px 0;
+        scrollbar-width: thin;
+    }
+
+    .deadline-item {
+        min-width: 200px;
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: 2px solid transparent;
+    }
+
+    .deadline-item:hover {
+        background: #e9ecef;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .deadline-item.overdue {
+        border-color: #dc3545;
+        background: #fff5f5;
+    }
+
+    .deadline-item.today {
+        border-color: #ffc107;
+        background: #fffbf0;
+    }
+
+    .deadline-item.urgent {
+        border-color: #fd7e14;
+        background: #fff8f0;
+    }
+
+    .deadline-date {
+        font-size: 0.85rem;
+        color: #666;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .deadline-title {
+        font-weight: 500;
+        margin-bottom: 6px;
+        color: #333;
+        font-size: 0.9rem;
+        line-height: 1.3;
+    }
+
+    .deadline-quadrant {
+        font-size: 0.75rem;
+        padding: 4px 8px;
+        border-radius: 8px;
+        display: inline-block;
+    }
+
+    .deadline-quadrant.quadrant-iu {
+        background: #FDECEC;
+        color: #D46B60;
+    }
+
+    .deadline-quadrant.quadrant-in {
+        background: #DFF6E9;
+        color: #3F7A57;
+    }
+
+    .deadline-quadrant.quadrant-ui {
+        background: #FFF2D9;
+        color: #C97A38;
+    }
+
+    .deadline-quadrant.quadrant-nn {
+        background: #E6EEF0;
+        color: #415860;
+    }
+
+    @media (max-width: 768px) {
+        .deadlines-container {
+            flex-direction: column;
+            overflow-x: visible;
+            gap: 8px;
+        }
+
+        .deadline-item {
+            min-width: 100%;
+            width: 100%;
+        }
+
+        .upcoming-deadlines-section {
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .upcoming-deadlines-section h5 {
+            font-size: 0.9rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .task-count {
+            font-size: 0.7rem;
+        }
+
+        .upcoming-deadlines-section {
+            padding: 10px;
+            margin-bottom: 25px;
+        }
+
+        .deadline-item {
+            padding: 8px;
+        }
+
+        .deadline-date {
+            font-size: 0.75rem;
+        }
+
+        .deadline-title {
+            font-size: 0.8rem;
+        }
+
+        .deadline-quadrant {
+            font-size: 0.65rem;
+            padding: 2px 6px;
+        }
+    }
+
+    /* ========== DARK MODE STYLES ========== */
+    [data-theme="dark"] .upcoming-deadlines-section {
+        background: var(--dark-bg-card) !important;
+        box-shadow: 0 2px 8px var(--dark-shadow);
+    }
+
+    [data-theme="dark"] .upcoming-deadlines-section h5 {
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .deadline-item {
+        background: var(--dark-bg-tertiary) !important;
+    }
+
+    [data-theme="dark"] .deadline-item:hover {
+        background: var(--dark-bg-secondary) !important;
+        box-shadow: 0 4px 8px var(--dark-shadow);
+    }
+
+    [data-theme="dark"] .deadline-item.overdue {
+        background: rgba(211, 47, 47, 0.15) !important;
+        border-color: #ff5252;
+    }
+
+    [data-theme="dark"] .deadline-item.today {
+        background: rgba(255, 152, 0, 0.15) !important;
+        border-color: var(--dark-accent-primary);
+    }
+
+    [data-theme="dark"] .deadline-item.urgent {
+        background: rgba(253, 126, 20, 0.15) !important;
+        border-color: #ff9800;
+    }
+
+    [data-theme="dark"] .deadline-date {
+        color: var(--dark-text-secondary);
+    }
+
+    [data-theme="dark"] .deadline-title {
+        color: var(--dark-text-primary);
+    }
+
+    [data-theme="dark"] .deadline-quadrant.quadrant-iu {
+        background: var(--dark-iu-bg);
+        color: var(--dark-iu-accent);
+    }
+
+    [data-theme="dark"] .deadline-quadrant.quadrant-in {
+        background: var(--dark-in-bg);
+        color: var(--dark-in-accent);
+    }
+
+    [data-theme="dark"] .deadline-quadrant.quadrant-ui {
+        background: var(--dark-ui-bg);
+        color: var(--dark-ui-accent);
+    }
+
+    [data-theme="dark"] .deadline-quadrant.quadrant-nn {
+        background: var(--dark-nn-bg);
+        color: var(--dark-nn-accent);
+    }
+</style>
+
+{% endblock %}

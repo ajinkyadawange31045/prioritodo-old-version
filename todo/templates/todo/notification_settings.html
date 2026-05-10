@@ -1,0 +1,197 @@
+{% extends 'todo/base.html' %}
+
+{% block title %}Notification Settings - PrioriTodo{% endblock %}
+{% load static %}
+{% load custom_filters %}
+{% block content %}
+<div class="container" style="max-width: 800px; padding: 20px;">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><i class="bi bi-bell"></i> Notification Settings</h4>
+        </div>
+
+        <div class="card-body">
+            <form id="notificationSettingsForm">
+                {% csrf_token %}
+
+                <!-- General Settings -->
+                <h5 class="mb-3">General Settings</h5>
+
+                <!-- Email Notifications -->
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="emailNotifications" {% if preferences.email_notifications %}checked{% endif %}>
+                        <label class="form-check-label" for="emailNotifications">
+                            <i class="bi bi-envelope"></i> Email Notifications
+                            <small class="text-muted d-block">Receive notifications via email</small>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Browser Notifications -->
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="browserNotifications" {% if preferences.browser_notifications %}checked{% endif %}>
+                        <label class="form-check-label" for="browserNotifications">
+                            <i class="bi bi-bell"></i> Browser Notifications
+                            <small class="text-muted d-block">Show notifications in the app</small>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Sound -->
+                <div class="mb-4">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="soundEnabled" {% if preferences.sound_enabled %}checked{% endif %}>
+                        <label class="form-check-label" for="soundEnabled">
+                            <i class="bi bi-volume-up"></i> Notification Sounds
+                            <small class="text-muted d-block">Play a sound for new notifications</small>
+                        </label>
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- Do Not Disturb -->
+                <h5 class="mb-3"><i class="bi bi-moon"></i> Do Not Disturb</h5>
+
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="doNotDisturb" {% if preferences.do_not_disturb %}checked{% endif %}>
+                        <label class="form-check-label" for="doNotDisturb">
+                            Enable Do Not Disturb Mode
+                            <small class="text-muted d-block">Block notifications during specified hours</small>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="row mb-4" id="dndTimeSettings" style="{% if not preferences.do_not_disturb %}display:none;{% endif %}">
+                    <div class="col-md-6">
+                        <label for="dndStartTime" class="form-label">Start Time</label>
+                        <input type="time" class="form-control" id="dndStartTime" value="{{ preferences.dnd_start_time|time:'H:i' }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="dndEndTime" class="form-label">End Time</label>
+                        <input type="time" class="form-control" id="dndEndTime" value="{{ preferences.dnd_end_time|time:'H:i' }}">
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- Notification Types -->
+                <h5 class="mb-3">Notification Types</h5>
+                <p class="text-muted small">Choose which notifications you want</p>
+
+                {% for notif_type in notification_types %}
+                {% with current_value=notif_type.value %}
+                <div class="mb-2">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input notification-type" type="checkbox" id="type_{{ current_value }}" data-type="{{ current_value }}" {% if preferences.type_preferences|get_item:current_value %}checked{% endif %}>
+                        <label class="form-check-label" for="type_{{ current_value }}">
+                            {{ notif_type.label }}
+                        </label>
+                    </div>
+                </div>
+                {% endwith %}
+                {% endfor %}
+
+                <hr class="mt-4">
+
+                <!-- Buttons -->
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Save Settings
+                    </button>
+
+                    <button type="button" class="btn btn-outline-secondary" id="resetBtn">
+                        <i class="bi bi-arrow-counterclockwise"></i> Reset to Defaults
+                    </button>
+
+                    <a href="{% url 'todo:index' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('notificationSettingsForm');
+        const dndCheckbox = document.getElementById('doNotDisturb');
+        const dndTimeSettings = document.getElementById('dndTimeSettings');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // Toggle DND time settings
+        dndCheckbox.addEventListener('change', function () {
+            dndTimeSettings.style.display = this.checked ? 'flex' : 'none';
+        });
+
+        // Save settings
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const typePreferences = {};
+            document.querySelectorAll('.notification-type').forEach(checkbox => {
+                typePreferences[checkbox.dataset.type] = checkbox.checked;
+            });
+
+            const data = {
+                email_notifications: document.getElementById('emailNotifications').checked,
+                browser_notifications: document.getElementById('browserNotifications').checked,
+                sound_enabled: document.getElementById('soundEnabled').checked,
+                do_not_disturb: document.getElementById('doNotDisturb').checked,
+                dnd_start_time: document.getElementById('dndStartTime').value + ':00',
+                dnd_end_time: document.getElementById('dndEndTime').value + ':00',
+                type_preferences: typePreferences
+            };
+
+            try {
+                const response = await fetch('/api/notification-preferences/update_preferences/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    alert('Settings saved successfully!');
+                    window.location.href = '{% url "todo:index" %}';
+                } else {
+                    alert('Error saving settings. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error saving settings. Please try again.');
+            }
+        });
+
+        // Reset to defaults
+        resetBtn.addEventListener('click', async function () {
+            if (confirm('Are you sure you want to reset all notification settings to defaults?')) {
+                try {
+                    const response = await fetch('/api/notification-preferences/reset_to_defaults/', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                        }
+                    });
+
+                    if (response.ok) {
+                        alert('Settings reset to defaults!');
+                        location.reload();
+                    } else {
+                        alert('Error resetting settings. Please try again.');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error resetting settings. Please try again.');
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

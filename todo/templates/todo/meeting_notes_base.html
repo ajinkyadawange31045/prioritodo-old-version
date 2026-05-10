@@ -1,0 +1,14 @@
+{% extends "todo/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<link href="{% static 'css/meeting_notes.css' %}" rel="stylesheet">
+{% load static %}
+<link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+{% ckeditor_js %}
+{% endblock %}
+
+{% block meeting_notes_script %}
+<script src="{% static 'js/meeting_notes.js' %}" defer></script>
+{% endblock %}

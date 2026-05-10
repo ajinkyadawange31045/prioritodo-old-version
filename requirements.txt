@@ -1,0 +1,51 @@
+# # Core Django
+# Django==4.2.27
+# djangorestframework==3.14.0
+# django-filter==23.5  # Required for TaskViewSet filtering
+
+# # Database
+# psycopg2-binary==2.9.10  # Only if using PostgreSQL
+
+# # CORS
+# django-cors-headers==4.9.0
+
+# # Rich Text Editing
+# django-ckeditor==6.5.1
+# django-js-asset==2.0.0
+
+# # Image Processing
+# pillow
+
+# # Async Support
+# celery==5.3.4
+# redis==5.0.1
+
+# # Development
+# python-dotenv==1.0.1
+
+
+# ---------------------------
+# Core Django
+Django
+djangorestframework
+django-filter # Required for TaskViewSet filtering
+
+# Database
+psycopg2-binary  # Only if using PostgreSQL
+
+# CORS
+django-cors-headers
+
+# Rich Text Editing
+django-ckeditor
+django-js-asset
+
+# Image Processing
+pillow
+
+# Async Support
+celery
+redis
+
+# Development
+python-dotenv

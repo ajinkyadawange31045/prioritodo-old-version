@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: prioritodo
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=True
+      - SECRET_KEY=django-insecure-dev-key-change-in-production
+      - ALLOWED_HOSTS=localhost,127.0.0.1
+    volumes:
+      - .:/app
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+
+  # Optional: PostgreSQL database (uncomment to use)
+  # db:
+  #   image: postgres:15
+  #   container_name: prioritodo_db
+  #   environment:
+  #     - POSTGRES_DB=prioritodo
+  #     - POSTGRES_USER=prioritodo
+  #     - POSTGRES_PASSWORD=prioritodo
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   ports:
+  #     - "5432:5432"
+
+volumes:
+  static_volume:
+  media_volume:
+  # postgres_data:

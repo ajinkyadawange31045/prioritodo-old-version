@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bootstrap Modal Center Test</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            padding: 20px;
+        }
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Bootstrap Modal Centering Test</h1>
+        <p>Click the button below to test if Bootstrap modals appear centered:</p>
+        
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#testModal">
+            Open Test Modal
+        </button>
+    </div>
+
+    <!-- Test Modal - Using Bootstrap's standard fade class -->
+    <div id="testModal" class="modal fade" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Test Modal</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>This modal should appear in the CENTER of the screen, just like the Bootstrap default.</p>
+                    <p>If it's appearing on the left side, there's a CSS issue.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        console.log('Bootstrap Modal test page loaded');
+        console.log('Bootstrap version:', bootstrap.VERSION);
+        
+        // Test that the modal can be shown with the API
+        const modalBtn = document.querySelector('button[data-bs-toggle="modal"]');
+        const testModal = new bootstrap.Modal(document.getElementById('testModal'));
+        
+        console.log('Modal instance created:', testModal);
+        
+        modalBtn.addEventListener('click', () => {
+            console.log('Modal button clicked, showing modal...');
+            testModal.show();
+        });
+    </script>
+</body>
+</html>

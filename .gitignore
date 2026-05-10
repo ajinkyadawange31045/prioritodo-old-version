@@ -1,0 +1,119 @@
+# =========================================
+# Django / Python .gitignore
+# =========================================
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+
+*.pytest_cache
+*.pyc
+
+
+
+# Virtual environment
+venv/
+ENV/
+env/
+.venv/
+
+# Distribution / packaging
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+.pytest_cache/
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+pytestdebug.log
+
+# Django stuff
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+
+# If using Django collectstatic to STATIC_ROOT
+# static/
+
+# dotenv
+.env
+*.env
+.env.*
+
+# --- OS Specific ---
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# --- IDEs ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- MyPy ---
+.mypy_cache/
+.dmypy.json
+
+# --- PyCharm ---
+*.iml
+*.ipr
+*.iws
+
+# --- Logs ---
+logs/
+*.log
+
+# --- Other ---
+.sass-cache/
+node_modules/
+bower_components/
+
+
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+.env
+*.env
+*.env.*

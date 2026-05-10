@@ -1,0 +1,243 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Found 48 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: corsheaders, messages, rest_framework, staticfiles
+  Apply all migrations: admin, auth, contenttypes, sessions, todo
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying sessions.0001_initial... OK
+  Applying todo.0001_initial... OK
+  Applying todo.0002_task_completed_at_task_deadline_shift_count_and_more... OK
+  Applying todo.0003_task_is_read_alter_task_repeat_notification... OK
+  Applying todo.0004_fix_existing_reminder_values... OK
+  Applying todo.0005_alter_task_quadrant_alter_task_reminder_and_more... OK
+  Applying todo.0006_notificationpreference_notification_metadata_and_more... OK
+System check identified no issues (0 silenced).
+test_notification_api (todo.test_comprehensive.APITestCaseComprehensive.test_notification_api)
+Test notification API endpoints. ... ok
+test_task_toggle_complete_api (todo.test_comprehensive.APITestCaseComprehensive.test_task_toggle_complete_api)
+Test the toggle_complete API endpoint. ... ok
+test_task_with_attachments_api (todo.test_comprehensive.APITestCaseComprehensive.test_task_with_attachments_api)
+Test uploading attachments via API. ... ok
+test_task_with_subtasks_api (todo.test_comprehensive.APITestCaseComprehensive.test_task_with_subtasks_api)
+Test creating a task with subtasks via API. ... ok
+test_attachment_file_url (todo.test_comprehensive.AttachmentFunctionalityTest.test_attachment_file_url)
+Test that attachment serializer returns file_url. ... ok
+test_create_attachment (todo.test_comprehensive.AttachmentFunctionalityTest.test_create_attachment)
+Test creating an attachment. ... ok
+test_create_notification (todo.test_comprehensive.NotificationFunctionalityTest.test_create_notification)
+Test creating a notification. ... ok
+test_mark_notification_read (todo.test_comprehensive.NotificationFunctionalityTest.test_mark_notification_read)
+Test marking a notification as read. ... ok
+test_check_reminders_command (todo.test_comprehensive.ReminderFunctionalityTest.test_check_reminders_command)
+Test the check_reminders management command. ... FAIL
+test_check_reminders_no_duplicate (todo.test_comprehensive.ReminderFunctionalityTest.test_check_reminders_no_duplicate)
+Test that duplicate reminders are not created. ... Checking 1 tasks with reminders...
+Created deadline notification for task: Task with Reminder
+Total notifications created: 1
+Checking 1 tasks with reminders...
+Total notifications created: 0
+ok
+test_get_reminder_display_works (todo.test_comprehensive.ReminderFunctionalityTest.test_get_reminder_display_works)
+Test that get_reminder_display() method works correctly. ... ok
+test_reminder_choices_exist (todo.test_comprehensive.ReminderFunctionalityTest.test_reminder_choices_exist)
+Test that REMINDER_CHOICES are properly defined. ... ok
+test_create_multiple_subtasks (todo.test_comprehensive.SubtaskFunctionalityTest.test_create_multiple_subtasks)
+Test creating multiple subtasks. ... ok
+test_subtask_completion (todo.test_comprehensive.SubtaskFunctionalityTest.test_subtask_completion)
+Test subtask completion. ... ok
+test_task_completion_archives (todo.test_comprehensive.TaskCompletionAndArchiveTest.test_task_completion_archives)
+Test that completing a task archives it. ... ok
+test_task_uncompletion_unarchives (todo.test_comprehensive.TaskCompletionAndArchiveTest.test_task_uncompletion_unarchives)
+Test that uncompleting a task unarchives it. ... ok
+test_daily_repeat (todo.test_comprehensive.TaskRepeatFunctionalityTest.test_daily_repeat)
+Test daily repeat functionality. ... ok
+test_repeat_with_subtasks (todo.test_comprehensive.TaskRepeatFunctionalityTest.test_repeat_with_subtasks)
+Test that subtasks are copied to repeated tasks. ... ok
+test_repeat_with_tags (todo.test_comprehensive.TaskRepeatFunctionalityTest.test_repeat_with_tags)
+Test that tags are copied to repeated tasks. ... ok
+test_weekly_repeat (todo.test_comprehensive.TaskRepeatFunctionalityTest.test_weekly_repeat)
+Test weekly repeat functionality. ... ok
+test_completed_tasks_view (todo.test_comprehensive.ViewsTestCase.test_completed_tasks_view)
+Test completed tasks view. ... ok
+test_deadline_wise_view (todo.test_comprehensive.ViewsTestCase.test_deadline_wise_view)
+Test deadline-wise view. ... ok
+test_index_view_excludes_completed (todo.test_comprehensive.ViewsTestCase.test_index_view_excludes_completed)
+Test that index view excludes completed tasks. ... ok
+test_create_activity_log (todo.tests.ActivityLogModelTest.test_create_activity_log) ... ok
+test_create_attachment (todo.tests.AttachmentModelTest.test_create_attachment) ... ok
+test_create_subtask (todo.tests.SubtaskModelTest.test_create_subtask) ... ok
+test_subtask_ordering (todo.tests.SubtaskModelTest.test_subtask_ordering) ... ok
+test_create_tag (todo.tests.TagAPITest.test_create_tag) ... ok
+test_list_tags (todo.tests.TagAPITest.test_list_tags) ... ok
+test_create_tag (todo.tests.TagModelTest.test_create_tag) ... ok
+test_tag_unique_constraint (todo.tests.TagModelTest.test_tag_unique_constraint) ... ok
+test_create_task (todo.tests.TaskAPITest.test_create_task) ... ok
+test_delete_task (todo.tests.TaskAPITest.test_delete_task) ... ok
+test_filter_tasks_by_completed (todo.tests.TaskAPITest.test_filter_tasks_by_completed) ... ok
+test_filter_tasks_by_quadrant (todo.tests.TaskAPITest.test_filter_tasks_by_quadrant) ... ok
+test_list_tasks (todo.tests.TaskAPITest.test_list_tasks) ... ok
+test_move_quadrant (todo.tests.TaskAPITest.test_move_quadrant) ... ok
+test_retrieve_task (todo.tests.TaskAPITest.test_retrieve_task) ... ok
+test_toggle_complete (todo.tests.TaskAPITest.test_toggle_complete) ... ok
+test_update_task (todo.tests.TaskAPITest.test_update_task) ... ok
+test_create_task (todo.tests.TaskModelTest.test_create_task) ... ok
+test_task_completion (todo.tests.TaskModelTest.test_task_completion) ... ok
+test_task_limit_per_quadrant (todo.tests.TaskModelTest.test_task_limit_per_quadrant)
+Test that maximum 20 tasks can be added per quadrant. ... ok
+test_task_with_due_date (todo.tests.TaskModelTest.test_task_with_due_date) ... ok
+test_task_with_tags (todo.tests.TaskModelTest.test_task_with_tags) ... ok
+test_index_view (todo.tests.ViewsTest.test_index_view) ... ok
+test_invalid_quadrant (todo.tests.ViewsTest.test_invalid_quadrant) ... ok
+test_quadrant_detail_view (todo.tests.ViewsTest.test_quadrant_detail_view) ... ERROR
+
+======================================================================
+ERROR: test_quadrant_detail_view (todo.tests.ViewsTest.test_quadrant_detail_view)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\base.py", line 505, in parse
+    compile_func = self.tags[command]
+                   ~~~~~~~~~^^^^^^^^^
+KeyError: 'endfor'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Ajinkya\Documents\todo_priority_management\prioritodo\todo\tests.py", line 283, in test_quadrant_detail_view
+    response = self.client.get('/quadrant/IU/')
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\test\client.py", line 927, in get
+    response = super().get(path, data=data, secure=secure, headers=headers, **extra)
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\test\client.py", line 457, in get
+    return self.generic(
+           ~~~~~~~~~~~~^
+        "GET",
+        ^^^^^^
+    ...<6 lines>...
+        },
+        ^^
+    )
+    ^
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\test\client.py", line 609, in generic
+    return self.request(**r)
+           ~~~~~~~~~~~~^^^^^
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\test\client.py", line 891, in request
+    self.check_exception(response)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\test\client.py", line 738, in check_exception
+    raise exc_value
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\contrib\auth\decorators.py", line 23, in _wrapper_view
+    return view_func(request, *args, **kwargs)
+  File "C:\Users\Ajinkya\Documents\todo_priority_management\prioritodo\todo\views.py", line 148, in quadrant_detail
+    return render(request, 'todo/quadrant_detail.html', context)
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\shortcuts.py", line 24, in render
+    content = loader.render_to_string(template_name, context, request, using=using)
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\loader.py", line 61, in render_to_string
+    template = get_template(template_name, using=using)
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\loader.py", line 15, in get_template
+    return engine.get_template(template_name)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\backends\django.py", line 33, in get_template
+    return Template(self.engine.get_template(template_name), self)
+                    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\engine.py", line 175, in get_template
+    template, origin = self.find_template(template_name)
+                       ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\engine.py", line 157, in find_template
+    template = loader.get_template(name, skip=skip)
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\loaders\cached.py", line 57, in get_template
+    template = super().get_template(template_name, skip)
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\loaders\base.py", line 28, in get_template
+    return Template(
+        contents,
+    ...<2 lines>...
+        self.engine,
+    )
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\base.py", line 154, in __init__
+    self.nodelist = self.compile_nodelist()
+                    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\base.py", line 200, in compile_nodelist
+    return parser.parse()
+           ~~~~~~~~~~~~^^
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\base.py", line 513, in parse
+    raise self.error(token, e)
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\base.py", line 511, in parse
+    compiled_result = compile_func(self, token)
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\loader_tags.py", line 293, in do_extends
+    nodelist = parser.parse()
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\base.py", line 513, in parse
+    raise self.error(token, e)
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\base.py", line 511, in parse
+    compiled_result = compile_func(self, token)
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\loader_tags.py", line 232, in do_block
+    nodelist = parser.parse(("endblock",))
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\base.py", line 513, in parse
+    raise self.error(token, e)
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\base.py", line 511, in parse
+    compiled_result = compile_func(self, token)
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\defaulttags.py", line 853, in do_for
+    nodelist_loop = parser.parse(
+        (
+    ...<2 lines>...
+        )
+    )
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\base.py", line 513, in parse
+    raise self.error(token, e)
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\base.py", line 511, in parse
+    compiled_result = compile_func(self, token)
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\defaulttags.py", line 953, in do_if
+    nodelist = parser.parse(("elif", "else", "endif"))
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\base.py", line 507, in parse
+    self.invalid_block_tag(token, command, parse_until)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ajinkya\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\django\template\base.py", line 558, in invalid_block_tag
+    raise self.error(
+    ...<8 lines>...
+    )
+django.template.exceptions.TemplateSyntaxError: Invalid block tag on line 34: 'endfor', expected 'elif', 'else' or 'endif'. Did you forget to register or load this tag?
+
+======================================================================
+FAIL: test_check_reminders_command (todo.test_comprehensive.ReminderFunctionalityTest.test_check_reminders_command)
+Test the check_reminders management command.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Ajinkya\Documents\todo_priority_management\prioritodo\todo\test_comprehensive.py", line 67, in test_check_reminders_command
+    self.assertTrue(Notification.objects.filter(
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        user=self.user,
+        ^^^^^^^^^^^^^^^
+        task=self.task,
+        ^^^^^^^^^^^^^^^
+        notification_type='reminder'
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).exists())
+    ^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 48 tests in 37.711s
+
+FAILED (failures=1, errors=1)
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...

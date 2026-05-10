@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Event Delegation Test</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .test-result { margin: 10px 0; padding: 10px; border-radius: 4px; }
+        .pass { background: #d4edda; }
+        .fail { background: #f8d7da; }
+    </style>
+</head>
+<body>
+    <h1>Event Delegation Tests for Close Button</h1>
+    <div id="results"></div>
+    
+    <script>
+        const results = [];
+        
+        // Test 1: Check if closest() works with .btn-close
+        const testDiv = document.createElement('div');
+        testDiv.innerHTML = '<button class="btn-close">×</button>';
+        const btn = testDiv.querySelector('.btn-close');
+        
+        if (btn.closest('.btn-close')) {
+            results.push({ test: 'closest() works with .btn-close', pass: true });
+        } else {
+            results.push({ test: 'closest() works with .btn-close', pass: false });
+        }
+        
+        // Test 2: Check if event delegation can find button in modal
+        const testModal = document.createElement('div');
+        testModal.id = 'testModal';
+        testModal.className = 'modal';
+        testModal.innerHTML = '<button class="btn-close">×</button>';
+        
+        let eventFound = false;
+        testModal.addEventListener('click', (e) => {
+            if (e.target.closest('.btn-close')) {
+                eventFound = true;
+            }
+        });
+        
+        const clickBtn = testModal.querySelector('.btn-close');
+        clickBtn.click();
+        
+        results.push({ test: 'Event delegation captures .btn-close click', pass: eventFound });
+        
+        // Test 3: Check if closest() finds parent modal
+        const testModal2 = document.createElement('div');
+        testModal2.id = 'modal123';
+        testModal2.className = 'modal';
+        testModal2.innerHTML = '<button class="btn-close">×</button>';
+        
+        const btn2 = testModal2.querySelector('.btn-close');
+        const parentModal = btn2.closest('.modal');
+        
+        results.push({ 
+            test: 'Can find parent modal with closest()', 
+            pass: parentModal && parentModal.id === 'modal123'
+        });
+        
+        // Test 4: Check preventDefault works
+        let prevented = false;
+        testModal2.addEventListener('click', (e) => {
+            if (e.target.closest('.btn-close')) {
+                e.preventDefault();
+                prevented = true;
+            }
+        });
+        
+        btn2.click();
+        results.push({ test: 'preventDefault() works on close button', pass: prevented });
+        
+        // Render results
+        const resultsDiv = document.getElementById('results');
+        results.forEach(r => {
+            const div = document.createElement('div');
+            div.className = `test-result ${r.pass ? 'pass' : 'fail'}`;
+            div.textContent = `${r.pass ? '✓' : '✗'} ${r.test}`;
+            resultsDiv.appendChild(div);
+        });
+        
+        // Summary
+        const passed = results.filter(r => r.pass).length;
+        const summary = document.createElement('div');
+        summary.style.marginTop = '20px';
+        summary.style.padding = '10px';
+        summary.style.background = '#e3f2fd';
+        summary.style.borderRadius = '4px';
+        summary.textContent = `Passed: ${passed}/${results.length}`;
+        resultsDiv.appendChild(summary);
+    </script>
+</body>
+</html>

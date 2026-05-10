@@ -1,0 +1,712 @@
+/**
+ * Meeting Notes Styling
+ * Professional CSS for meeting notes feature
+ */
+
+/* Meeting Notes Container */
+.meeting-notes-container {
+    background-color: #f8f9fa;
+    padding: 2rem;
+    border-radius: 8px;
+    margin-top: 3rem;
+    border-top: 3px solid #4ECDC4;
+}
+
+.meeting-notes-header h2 {
+    color: #2c3e50;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.meeting-notes-header p {
+    font-size: 0.95rem;
+}
+
+/* Filter Section */
+.meeting-notes-filters {
+    background: white;
+    border-left: 4px solid #4ECDC4;
+}
+
+.meeting-notes-filters .form-label {
+    font-size: 0.875rem;
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+
+.meeting-notes-filters .form-control,
+.meeting-notes-filters .form-select {
+    border-radius: 4px;
+    border: 1px solid #dee2e6;
+    font-size: 0.9rem;
+}
+
+.meeting-notes-filters .form-control:focus,
+.meeting-notes-filters .form-select:focus {
+    border-color: #4ECDC4;
+    box-shadow: 0 0 0 0.2rem rgba(78, 205, 196, 0.25);
+}
+
+/* View Toggle */
+.view-toggle {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.view-toggle .btn {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+.view-toggle .btn.active {
+    background-color: #4ECDC4;
+    color: white;
+    border-color: #4ECDC4;
+}
+
+/* Meeting Note Cards */
+.meeting-note-card {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    border-left: 5px solid #4ECDC4;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+.meeting-note-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
+}
+
+.meeting-note-card.priority-critical {
+    border-left-color: #e74c3c;
+    background: linear-gradient(90deg, rgba(231, 76, 60, 0.03) 0%, transparent 50%);
+}
+
+.meeting-note-card.priority-high {
+    border-left-color: #f39c12;
+    background: linear-gradient(90deg, rgba(243, 156, 18, 0.03) 0%, transparent 50%);
+}
+
+.meeting-note-card.priority-medium {
+    border-left-color: #3498db;
+    background: linear-gradient(90deg, rgba(52, 152, 219, 0.03) 0%, transparent 50%);
+}
+
+.meeting-note-card.priority-low {
+    border-left-color: #95a5a6;
+}
+
+.meeting-note-card h5 {
+    color: #2c3e50;
+    font-weight: 600;
+    margin: 0;
+}
+
+.meeting-note-card .text-muted {
+    font-size: 0.875rem;
+}
+
+.meeting-note-card .badge {
+    font-weight: 500;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.75rem;
+}
+
+.meeting-note-card .btn-group {
+    border-radius: 4px;
+    gap: 0.25rem;
+}
+
+.meeting-note-card .btn-group .btn {
+    border-radius: 4px;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+/* Grid View Cards */
+.card.border-low {
+    border-left: 4px solid #95a5a6;
+}
+
+.card.border-medium {
+    border-left: 4px solid #3498db;
+}
+
+.card.border-high {
+    border-left: 4px solid #f39c12;
+}
+
+.card.border-critical {
+    border-left: 4px solid #e74c3c;
+}
+
+.card h6 {
+    color: #2c3e50;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.priority-indicator {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Timeline View */
+.timeline {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.timeline-group {
+    padding-bottom: 2rem;
+}
+
+.timeline-date h6 {
+    color: #4ECDC4;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.timeline-marker {
+    background: #4ECDC4;
+    border: 3px solid #f8f9fa;
+    box-shadow: 0 0 0 3px #4ECDC4;
+}
+
+.timeline-item .card {
+    border-radius: 6px;
+}
+
+.timeline-item .card-body {
+    padding: 1rem;
+}
+
+/* Tags */
+.meeting-tags-input {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.meeting-tag-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+    user-select: none;
+    font-weight: 500;
+    font-size: 0.875rem;
+}
+
+.meeting-tag-chip:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.meeting-tag-chip.selected {
+    border-color: #2c3e50;
+    font-weight: 600;
+}
+
+.meeting-tag-chip.selected::after {
+    content: '✓';
+    margin-left: 0.5rem;
+    font-weight: 700;
+}
+
+/* Modal */
+.modal-header {
+    border-bottom: 1px solid #dee2e6;
+}
+
+.modal-title {
+    color: #2c3e50;
+    font-weight: 600;
+}
+
+.modal-body {
+    padding: 2rem;
+}
+
+.modal-footer {
+    border-top: 1px solid #dee2e6;
+}
+
+.modal-body .form-label {
+    font-weight: 600;
+    color: #495057;
+    font-size: 0.9rem;
+}
+
+.modal-body .form-control,
+.modal-body .form-select,
+.modal-body .ckeditor {
+    border-radius: 4px;
+    border: 1px solid #dee2e6;
+    font-size: 0.9rem;
+}
+
+.modal-body .form-control:focus,
+.modal-body .form-select:focus {
+    border-color: #4ECDC4;
+    box-shadow: 0 0 0 0.2rem rgba(78, 205, 196, 0.25);
+}
+
+/* Tabs */
+.nav-tabs {
+    border-bottom: 2px solid #dee2e6;
+}
+
+.nav-tabs .nav-link {
+    color: #495057;
+    border: none;
+    border-bottom: 3px solid transparent;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.nav-tabs .nav-link:hover {
+    color: #4ECDC4;
+    border-bottom-color: #4ECDC4;
+}
+
+.nav-tabs .nav-link.active {
+    color: #4ECDC4;
+    background-color: transparent;
+    border-bottom-color: #4ECDC4;
+}
+
+/* Empty State */
+.empty-state {
+    background: white;
+    padding: 3rem 2rem;
+    border-radius: 8px;
+    border: 2px dashed #dee2e6;
+}
+
+.empty-state i {
+    color: #bdc3c7;
+    font-size: 3.5rem;
+}
+
+.empty-state h5 {
+    color: #7f8c8d;
+    font-weight: 600;
+}
+
+.empty-state p {
+    color: #95a5a6;
+    font-size: 0.95rem;
+}
+
+/* Loading Spinner */
+#meeting-notes-loading {
+    background: white;
+    padding: 3rem;
+    border-radius: 8px;
+    text-align: center;
+}
+
+#meeting-notes-loading .spinner-border {
+    color: #4ECDC4;
+    width: 3rem;
+    height: 3rem;
+}
+
+/* Detail View */
+.meeting-note-detail {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 6px;
+}
+
+.meeting-note-detail h5 {
+    color: #2c3e50;
+    font-weight: 700;
+    border-bottom: 2px solid #4ECDC4;
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.meeting-note-detail h6 {
+    color: #34495e;
+    font-weight: 600;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.meeting-note-detail p {
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 0.5rem;
+}
+
+.meeting-note-detail ul {
+    margin-left: 1.5rem;
+}
+
+.meeting-note-detail li {
+    margin-bottom: 0.5rem;
+}
+
+.meeting-note-detail .bg-light {
+    background-color: #f0f8f7;
+    border-left: 4px solid #4ECDC4;
+}
+
+.meeting-note-detail .badge {
+    margin-right: 0.25rem;
+}
+
+.meeting-note-detail .list-group-item {
+    border: 1px solid #dee2e6;
+}
+
+.meeting-note-detail .list-group-item:hover {
+    background-color: #f0f8f7;
+    border-color: #4ECDC4;
+}
+
+/* CKEditor Customization */
+.cke_chrome {
+    border: 1px solid #dee2e6;
+}
+
+.cke_top {
+    background: #f8f9fa;
+}
+
+.cke_toolgroup {
+    background: #f8f9fa;
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: #4ECDC4;
+    border-color: #4ECDC4;
+    font-weight: 500;
+}
+
+.btn-primary:hover {
+    background-color: #3a9d92;
+    border-color: #3a9d92;
+}
+
+.btn-outline-primary {
+    color: #4ECDC4;
+    border-color: #4ECDC4;
+}
+
+.btn-outline-primary:hover {
+    background-color: #4ECDC4;
+    color: white;
+}
+
+.btn-sm {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+/* Responsiveness */
+@media (max-width: 768px) {
+    .meeting-notes-container {
+        padding: 1rem;
+    }
+
+    .meeting-notes-header {
+        flex-direction: column;
+    }
+
+    .meeting-notes-header h2 {
+        font-size: 1.5rem;
+    }
+
+    .col-md-4.text-end {
+        text-align: left !important;
+        margin-top: 1rem;
+    }
+
+    .meeting-note-card {
+        padding: 1rem;
+    }
+
+    .meeting-note-card .row {
+        flex-direction: column;
+    }
+
+    .meeting-note-card .col-md-8,
+    .meeting-note-card .col-md-4 {
+        width: 100%;
+    }
+
+    .col-md-4.text-end {
+        text-align: left;
+        margin-top: 1rem;
+    }
+
+    .modal-dialog {
+        margin: 0.5rem;
+    }
+
+    .meeting-notes-filters .row {
+        gap: 1rem;
+    }
+
+    .meeting-notes-filters [class*='col-'] {
+        width: 100%;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .meeting-notes-filters,
+    .view-toggle,
+    .meeting-note-card .btn-group,
+    #add-meeting-note-btn {
+        display: none;
+    }
+
+    .meeting-note-card {
+        page-break-inside: avoid;
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.meeting-note-card {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Utility Classes */
+.fw-6 {
+    font-weight: 600;
+}
+
+.text-muted-emphasis {
+    color: #6c757d;
+}
+
+.border-left-accent {
+    border-left: 4px solid #4ECDC4;
+}
+/**
+ * CUSTOM MODAL MANAGEMENT STYLES
+ * Z-Index Management for proper layering
+ */
+
+/* Custom Modal Backdrop */
+.custom-modal-backdrop {
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    z-index: 1040 !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* Modal Dialog Container */
+.modal,
+.custom-modal-backdrop {
+    z-index: 1050;
+}
+
+/* Ensure modals appear above all other elements */
+#meetingNoteModal,
+#meetingNoteDetailModal,
+#shareNoteModal {
+    /* Let Bootstrap handle the modal positioning - these are standard Bootstrap modals */
+}
+
+/* Modal Dialog - use Bootstrap's default centering */
+#meetingNoteModal .modal-dialog,
+#meetingNoteDetailModal .modal-dialog,
+#shareNoteModal .modal-dialog {
+    /* Bootstrap handles centering by default - no custom positioning needed */
+}
+
+#meetingNoteModal .modal-dialog {
+    max-width: 900px;
+}
+
+#meetingNoteDetailModal .modal-dialog {
+    max-width: 1200px;
+}
+
+#shareNoteModal .modal-dialog {
+    max-width: 500px;
+}
+
+/* Modal Content Box */
+#meetingNoteModal .modal-content,
+#meetingNoteDetailModal .modal-content,
+#shareNoteModal .modal-content {
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.08);
+    border: none;
+    border-radius: 12px;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+/* Ensure modal header and footer are visible */
+#meetingNoteModal .modal-header,
+#meetingNoteDetailModal .modal-header,
+#shareNoteModal .modal-header {
+    border-bottom: 1px solid #e9ecef;
+    background-color: #f8f9fa;
+    flex-shrink: 0;
+    z-index: 1052;
+}
+
+#meetingNoteModal .modal-footer,
+#meetingNoteDetailModal .modal-footer,
+#shareNoteModal .modal-footer {
+    border-top: 1px solid #e9ecef;
+    background-color: #f8f9fa;
+    flex-shrink: 0;
+    z-index: 1052;
+}
+
+/* Buttons in modals should have proper z-index */
+#meetingNoteModal button,
+#meetingNoteDetailModal button,
+#shareNoteModal button {
+    position: relative;
+    z-index: 1051;
+}
+
+/* Modal Close Button - ensure it's clickable */
+#meetingNoteModal .btn-close,
+#meetingNoteDetailModal .btn-close,
+#shareNoteModal .btn-close {
+    z-index: 1053;
+    cursor: pointer;
+}
+
+/* Ensure form inputs are visible in modal */
+#meetingNoteModal .form-control,
+#meetingNoteModal .form-select,
+#meetingNoteDetailModal .form-control,
+#meetingNoteDetailModal .form-select {
+    z-index: 1050;
+}
+
+/* Modal body styling */
+#meetingNoteModal .modal-body,
+#meetingNoteDetailModal .modal-body,
+#shareNoteModal .modal-body {
+    overflow-y: auto;
+    flex: 1;
+    z-index: 1050;
+}
+
+/* Tag chips should be clickable in modals */
+#meetingNoteModal .meeting-tag-chip,
+#meetingNoteDetailModal .meeting-tag-chip {
+    cursor: pointer;
+    z-index: 1050;
+}
+
+/* Notification alerts should appear above modals */
+.position-fixed.alert {
+    z-index: 10000;
+}
+
+/* Sidebar adjustment - ensure buttons work */
+@media (min-width: 992px) {
+    .sidebar {
+        z-index: 1000;
+    }
+    
+    /* Modals still appear above sidebar */
+    #meetingNoteModal,
+    #meetingNoteDetailModal,
+    #shareNoteModal,
+    .custom-modal-backdrop {
+        z-index: 1050;
+    }
+}
+
+/* Modal animation */
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+#meetingNoteModal[style*="display: block"] .modal-content,
+#meetingNoteDetailModal[style*="display: block"] .modal-content,
+#shareNoteModal[style*="display: block"] .modal-content {
+    animation: modalFadeIn 0.3s ease-in-out;
+}
+
+/* Modal Dialog Centering */
+#meetingNoteModal,
+#meetingNoteDetailModal,
+#shareNoteModal {
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+#meetingNoteModal[style*="display: block"],
+#meetingNoteDetailModal[style*="display: block"],
+#shareNoteModal[style*="display: block"] {
+    display: flex;
+}
+
+.modal-dialog {
+    margin: 0 auto;
+    width: 90%;
+    max-height: 90vh;
+}
+
+#meetingNoteModal .modal-dialog {
+    max-width: 900px;
+}
+
+#meetingNoteDetailModal .modal-dialog {
+    max-width: 1200px;
+}
+
+#shareNoteModal .modal-dialog {
+    max-width: 500px;
+}
+
+.modal-content {
+    max-height: 90vh;
+    overflow-y: auto;
+}
